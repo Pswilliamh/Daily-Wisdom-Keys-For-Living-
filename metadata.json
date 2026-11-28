@@ -1,0 +1,6 @@
+{
+  "name": "Wisdom Keys — 知恵の鍵",
+  "description": "Bilingual English & Japanese 30-day book knowledge distiller with offline PWA caching, voice navigation, organized personal archive, cloud sync, and ScrollVault API integration.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

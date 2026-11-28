@@ -1,0 +1,338 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user preferences, localization, accessibility settings, and active reading cursor.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark", "system"]
+        },
+        "dateFormat": {
+          "type": "string",
+          "enum": ["iso", "en-US", "ja-JP", "ja-Era"]
+        },
+        "bilingualLayout": {
+          "type": "string",
+          "enum": ["side-by-side", "stacked", "en-primary", "ja-primary"]
+        },
+        "fontSize": {
+          "type": "string",
+          "enum": ["standard", "large", "xlarge"]
+        },
+        "highContrast": {
+          "type": "boolean"
+        },
+        "reducedMotion": {
+          "type": "boolean"
+        },
+        "activeDeckId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "activeDay": {
+          "type": "integer"
+        },
+        "scrollVaultAutoSync": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "theme",
+        "dateFormat",
+        "bilingualLayout",
+        "fontSize",
+        "highContrast",
+        "reducedMotion",
+        "activeDeckId",
+        "activeDay",
+        "scrollVaultAutoSync",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WisdomDeck": {
+      "title": "WisdomDeck",
+      "description": "A 30-day bilingual Wisdom Keys deck distilled from a Master Vault volume or user-uploaded book.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "book_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "title_ja": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "author_ja": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category_ja": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "source_type": {
+          "type": "string",
+          "enum": ["MASTER_VAULT", "USER_UPLOADED_BOOK"]
+        },
+        "total_days": {
+          "type": "integer"
+        },
+        "coverImage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "completedDays": {
+          "type": "array"
+        },
+        "keys": {
+          "type": "array"
+        },
+        "scrollVaultSyncedAt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "book_id",
+        "title",
+        "title_ja",
+        "author",
+        "author_ja",
+        "category",
+        "category_ja",
+        "source_type",
+        "total_days",
+        "coverImage",
+        "completedDays",
+        "keys",
+        "scrollVaultSyncedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ArchiveEntry": {
+      "title": "ArchiveEntry",
+      "description": "An archived daily Wisdom Key organized by date and topic with personal reflection notes and ScrollVault sync state.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deckId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bookTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "bookTitleJa": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "day": {
+          "type": "integer"
+        },
+        "arc_phase": {
+          "type": "string",
+          "enum": ["Foundation", "Mechanics", "Fruit"]
+        },
+        "chapter_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "key_title_en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "key_title_ja": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "insight_en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "insight_ja": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "action_prompt_en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "action_prompt_ja": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "topic_en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "topic_ja": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "archivedDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "reflectionNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 3000
+        },
+        "tags": {
+          "type": "array"
+        },
+        "scrollVaultStatus": {
+          "type": "string",
+          "enum": ["local", "queued", "synced"]
+        },
+        "scrollVaultRecordId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "deckId",
+        "bookTitle",
+        "bookTitleJa",
+        "author",
+        "day",
+        "arc_phase",
+        "chapter_ref",
+        "key_title_en",
+        "key_title_ja",
+        "insight_en",
+        "insight_ja",
+        "action_prompt_en",
+        "action_prompt_ja",
+        "topic_en",
+        "topic_ja",
+        "archivedDate",
+        "timezone",
+        "reflectionNote",
+        "tags",
+        "scrollVaultStatus",
+        "scrollVaultRecordId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user settings, localization, accessibility preferences, and active reading cursor."
+    },
+    "/users/{userId}/decks/{deckId}": {
+      "schema": { "$ref": "#/entities/WisdomDeck" },
+      "description": "User's 30-day bilingual Wisdom Keys decks and completion progress."
+    },
+    "/users/{userId}/archive/{entryId}": {
+      "schema": { "$ref": "#/entities/ArchiveEntry" },
+      "description": "User's organized daily Wisdom Keys archive categorized by date and topic with reflection notes and ScrollVault sync state."
+    }
+  }
+}

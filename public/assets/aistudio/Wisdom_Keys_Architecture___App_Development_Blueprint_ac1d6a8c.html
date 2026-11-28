@@ -1,0 +1,3309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="nocturne">
+  <title>Wisdom Keys — Source, Stream &amp; 4-Week Harvest Observatory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Nocturne base + 2. Cosmic Deep Space Navy & Luminous Gold/Cyan Palette */
+      --background: #060B19;
+      --background-elevated: #0A1128;
+      --surface-container-low: #0B1329;
+      --surface-container: #0F1A36;
+      --surface-container-high: #162447;
+      --surface-card-solid: #101B38;
+      --surface-well: #050914;
+
+      /* Text */
+      --on-surface: #FFFFFF;
+      --on-surface-soft: #E2E8F0;
+      --on-surface-variant: #9FB1CC;
+
+      /* Borders */
+      --outline: #3B5284;
+      --outline-variant: #1E2E54;
+
+      /* Accents */
+      --primary: #F5C542;
+      --on-primary: #060B19;
+      --primary-container: #2A2310;
+      --on-primary-container: #FCE8A6;
+      --secondary: #687FA8;
+      --tertiary: #38BDF8;
+      --on-tertiary: #060B19;
+      --tertiary-container: #0C253D;
+      --on-tertiary-container: #BAE6FD;
+      --evening-accent: #FDE68A;
+      --evening-container: #1C2038;
+      --error: #F87171;
+      --on-error: #1A0606;
+
+      /* Data series */
+      --data-1: #F5C542;
+      --data-2: #38BDF8;
+      --data-3: #34D399;
+      --data-4: #FDE68A;
+      --data-context: #3B5284;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.625rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --hairline-gold: 1px solid color-mix(in srgb, var(--primary) 45%, var(--outline-variant));
+      --hairline-cyan: 1px solid color-mix(in srgb, var(--tertiary) 45%, var(--outline-variant));
+      --panel-highlight: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 8%, transparent);
+      --brass-glow: radial-gradient(circle at 85% 12%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 48%),
+                    radial-gradient(circle at 15% 8%, color-mix(in srgb, var(--tertiary) 10%, transparent), transparent 42%);
+      --cosmic-card-gradient: linear-gradient(180deg, var(--surface-container-high) 0%, var(--surface-container) 100%);
+      --sovereign-gradient: linear-gradient(135deg, color-mix(in srgb, var(--primary) 16%, var(--surface-container-high)) 0%, var(--surface-container) 55%, color-mix(in srgb, var(--tertiary) 12%, var(--surface-container)) 100%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.07em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 14%, var(--surface-container));
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, var(--surface-container));
+      --emerald-tint: color-mix(in srgb, var(--data-3) 14%, var(--surface-container));
+      --shadow-toast: 0 16px 40px color-mix(in srgb, var(--background) 85%, transparent);
+
+      /* 3. Shared tokens */
+      --positive: #34D399;
+      --warning: #F5C542;
+      --focus: #F5C542;
+
+      /* Dashboard / Tool Type Scale */
+      --display-size: clamp(1.85rem, 1.4rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.35rem, 1.15rem + 0.55vw, 1.65rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.9375rem, 0.91rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-xl);
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Masthead */
+    .hero-header {
+      background-color: var(--background-elevated);
+      background-image: var(--brass-glow);
+      border: var(--hairline-strong);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-lg);
+    }
+
+    .brand-block {
+      max-width: 68ch;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .hero-lede {
+      color: var(--on-surface-soft);
+      margin: var(--space-xs) 0 0 0;
+      max-width: 64ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+    .btn:hover {
+      background-color: var(--outline-variant);
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background-color: var(--on-primary-container);
+    }
+
+    .btn-cyan {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border: var(--hairline-cyan);
+    }
+    .btn-cyan:hover {
+      background-color: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+
+    .btn-ghost {
+      background-color: var(--surface-container);
+      color: var(--on-surface-soft);
+      border: var(--hairline);
+    }
+    .btn-ghost:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .btn-applied {
+      background-color: var(--emerald-tint);
+      color: var(--positive);
+      border-color: var(--positive);
+    }
+
+    .btn-danger {
+      background-color: var(--surface-container);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger[data-armed="true"] {
+      background-color: var(--error);
+      color: var(--on-error);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-card {
+      background-color: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-size: 1.85rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+
+    .kpi-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Quick Jump Nav */
+    .jump-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+
+    .jump-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container);
+      border: var(--hairline);
+      color: var(--on-surface-soft);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .jump-link:hover {
+      background-color: var(--surface-container-high);
+      color: var(--primary);
+    }
+
+    /* Section Headings */
+    .section-block {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline-strong);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .section-sub {
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0 0;
+      max-width: 68ch;
+    }
+
+    /* Panels */
+    .panel {
+      background-color: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .panel-solid {
+      background-color: var(--surface-card-solid);
+      border: var(--hairline-strong);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    /* 3D Observatory Split Grid */
+    .observatory-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .canvas-stage {
+      background-color: var(--surface-well);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      overflow: hidden;
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      border-bottom: var(--hairline);
+    }
+
+    .canvas-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 460px;
+      height: 480px;
+      background-color: var(--surface-well);
+      cursor: grab;
+    }
+    .canvas-viewport:active {
+      cursor: grabbing;
+    }
+    .canvas-viewport canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      border-top: var(--hairline);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+      margin-right: var(--space-xs);
+    }
+    .dot-morning { background-color: var(--primary); }
+    .dot-afternoon { background-color: var(--tertiary); }
+    .dot-evening { background-color: var(--data-3); }
+    .dot-source { background-color: var(--on-surface); }
+
+    .fruit-pill-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container);
+      border-top: var(--hairline);
+    }
+
+    .fruit-chip {
+      min-height: 32px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background-color: var(--surface-well);
+      color: var(--on-surface-soft);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .fruit-chip:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .fruit-chip.active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Telemetry Inspector Rail */
+    .inspector-card {
+      background-color: var(--surface-card-solid);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+
+    .inspector-card.is-sovereign {
+      background-image: var(--sovereign-gradient);
+      border: var(--hairline-gold);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+    .badge-gold {
+      background-color: var(--brass-tint);
+      color: var(--primary);
+      border: var(--hairline-gold);
+    }
+    .badge-cyan {
+      background-color: var(--sky-tint);
+      color: var(--tertiary);
+      border: var(--hairline-cyan);
+    }
+    .badge-emerald {
+      background-color: var(--emerald-tint);
+      color: var(--positive);
+      border: 1px solid color-mix(in srgb, var(--positive) 40%, var(--outline-variant));
+    }
+
+    .trace-box {
+      background-color: var(--surface-well);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+
+    .trace-row {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: baseline;
+    }
+    .trace-key {
+      color: var(--primary);
+      min-width: 72px;
+      text-transform: uppercase;
+    }
+    .trace-val {
+      color: var(--on-surface-soft);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+    }
+
+    /* Banquet Table / 4-Week Harvest Navigator */
+    .week-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .week-tab {
+      min-height: 54px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container);
+      border: var(--hairline);
+      color: var(--on-surface-soft);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: 2px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .week-tab:hover {
+      background-color: var(--surface-container-high);
+    }
+    .week-tab.active {
+      background-color: var(--surface-container-high);
+      border: var(--hairline-gold);
+      color: var(--on-surface);
+    }
+    .week-tab-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+    .week-tab-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .banquet-columns {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .banquet-card {
+      background-color: var(--surface-card-solid);
+      border: var(--hairline-strong);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: space-between;
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .banquet-card:hover {
+      background-color: var(--surface-container-high);
+      transform: translateY(-2px);
+    }
+    .banquet-card.selected {
+      box-shadow: 0 0 0 2px var(--primary), var(--panel-highlight);
+    }
+    .banquet-card.is-twelfth {
+      background-image: var(--sovereign-gradient);
+      border: var(--hairline-gold);
+    }
+
+    .banquet-title {
+      font-family: var(--font-headline);
+      font-size: 1.45rem;
+      font-weight: 500;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .banquet-focus {
+      color: var(--on-surface-soft);
+      margin: 0;
+      font-size: 0.9375rem;
+    }
+
+    /* Full 4x3 Matrix View */
+    .matrix-table-wrap {
+      overflow-x: auto;
+      background-color: var(--surface-card-solid);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+    }
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    .matrix-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      text-align: left;
+      padding: var(--space-md);
+      border-bottom: var(--hairline-strong);
+      background-color: var(--surface-container-low);
+    }
+    .matrix-table td {
+      padding: var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    .matrix-cell-btn {
+      width: 100%;
+      text-align: left;
+      background-color: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      display: grid;
+      gap: 4px;
+    }
+    .matrix-cell-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+    .matrix-cell-btn.active {
+      border-color: var(--primary);
+      background-color: var(--surface-container-high);
+    }
+
+    /* Fruit Harvest Dossier (Detail Panel below Banquet Table) */
+    .dossier-panel {
+      background-color: var(--surface-card-solid);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .dossier-panel.is-twelfth {
+      background-image: var(--sovereign-gradient);
+      border: var(--hairline-gold);
+    }
+
+    .dossier-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-md);
+    }
+
+    .dossier-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .dossier-pillar {
+      background-color: var(--surface-well);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+
+    .pillar-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    .pillar-label-cyan {
+      color: var(--tertiary);
+    }
+    .pillar-label-emerald {
+      color: var(--positive);
+    }
+
+    .quote-text {
+      font-family: var(--font-headline);
+      font-size: 1.2rem;
+      line-height: 1.45;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .cite-line {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    .action-callout {
+      background-color: var(--primary-container);
+      border: var(--hairline-gold);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    /* Today's 3 Daily Keys & 30-Day Tracker */
+    .day-scrubber-bar {
+      background-color: var(--surface-card-solid);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .day-scrubber-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .day-pills {
+      display: grid;
+      grid-template-columns: repeat(15, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .day-pill {
+      min-height: 34px;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background-color: var(--surface-well);
+      color: var(--on-surface-soft);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .day-pill:hover {
+      background-color: var(--surface-container-high);
+    }
+    .day-pill.active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+    .day-pill.completed {
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+    .day-pill.active.completed {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .keys-trio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .key-card {
+      background-color: var(--surface-card-solid);
+      border: var(--hairline-strong);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: space-between;
+    }
+
+    .key-card-top {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .key-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .key-book-title {
+      font-family: var(--font-headline);
+      font-size: 1.35rem;
+      font-weight: 500;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .key-chapter {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .key-insight-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .key-insight-body {
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.58;
+    }
+
+    .bear-fruit-box {
+      background-color: var(--surface-well);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: 4px;
+    }
+
+    .key-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+
+    .deepen-drawer {
+      background-color: var(--surface-well);
+      border: var(--hairline-cyan);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Evening Stewardship Reflection & Month-End Synthesis */
+    .reflection-synthesis-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Forms */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-soft);
+    }
+
+    .input-control, .select-control, .textarea-control {
+      width: 100%;
+      background-color: var(--surface-well);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: 0.65rem 0.85rem;
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+    }
+
+    .select-control {
+      padding-right: 2.25rem;
+    }
+
+    .textarea-control {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    /* Master Vault & Custom Upload */
+    .active-trio-bar {
+      background-color: var(--surface-card-solid);
+      border: var(--hairline-gold);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .trio-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .slot-box {
+      background-color: var(--surface-well);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: 4px;
+    }
+
+    .vault-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .vault-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .book-card {
+      background-color: var(--surface-card-solid);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: space-between;
+    }
+    .book-card.is-active-slot {
+      border-color: var(--primary);
+      background-color: var(--surface-container-high);
+    }
+
+    .vault-ingest-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    /* Saved Ledger & Notifications */
+    .saved-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .saved-item {
+      background-color: var(--surface-well);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .schedule-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    /* Push Notification Preview Banner */
+    .push-toast {
+      position: fixed;
+      top: var(--space-lg);
+      right: var(--space-lg);
+      max-width: 390px;
+      width: calc(100% - 2rem);
+      background-color: var(--surface-card-solid);
+      border: var(--hairline-gold);
+      box-shadow: var(--shadow-toast);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      z-index: 50;
+      display: none;
+      gap: var(--space-xs);
+    }
+    .push-toast.visible {
+      display: grid;
+    }
+
+    .status-banner {
+      background-color: var(--emerald-tint);
+      border: 1px solid var(--positive);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      display: none;
+    }
+    .status-banner.visible {
+      display: block;
+    }
+    .status-banner.is-error {
+      background-color: var(--surface-well);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .footer-note {
+      border-top: var(--hairline);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .observatory-grid { grid-template-columns: 1fr; }
+      .keys-trio-grid { grid-template-columns: 1fr; }
+      .banquet-columns { grid-template-columns: 1fr; }
+      .trio-slots-grid { grid-template-columns: 1fr; }
+      .vault-ingest-grid { grid-template-columns: 1fr; }
+      .reflection-synthesis-grid { grid-template-columns: 1fr; }
+      .dossier-grid { grid-template-columns: 1fr; }
+      .week-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell { padding: var(--space-sm); gap: var(--space-lg); }
+      .hero-header { padding: var(--space-md); }
+      .panel, .panel-solid, .dossier-panel { padding: var(--space-md); }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .week-tabs { grid-template-columns: 1fr; }
+      .day-pills { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .form-row-2 { grid-template-columns: 1fr; }
+      .schedule-row { grid-template-columns: 1fr; }
+      .canvas-viewport { min-height: 360px; height: 380px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Push Notification Simulator Banner -->
+  <div id="push-toast" class="push-toast" role="status" aria-live="polite">
+    <div class="key-meta-row">
+      <span id="push-toast-badge" class="badge badge-gold">WISDOM KEYS · 08:00</span>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="dismissPushToast()">Dismiss</button>
+    </div>
+    <strong id="push-toast-title">Morning Key — Foundation</strong>
+    <p id="push-toast-body" style="margin:0;color:var(--on-surface-soft);font-size:0.875rem;"></p>
+  </div>
+
+  <div class="app-shell">
+    <!-- MASTHEAD -->
+    <header class="hero-header">
+      <div class="hero-top">
+        <div class="brand-block">
+          <span class="coord-label">
+            <i data-lucide="sparkles" aria-hidden="true"></i>
+            SOURCE &rarr; STREAM &rarr; FRUIT &middot; 4-WEEK HARVEST ARCHITECTURE
+          </span>
+          <h1 class="title">Wisdom <em>Keys</em> Observatory</h1>
+          <p class="deck-brass">12 Fruits across 4 Weekly Cycles &middot; 3 Daily Importations (08:00 / 13:00 / 20:00) &middot; 30-Day Micro-Book Engine</p>
+          <p class="hero-lede">
+            Draw Light Water from the Sovereign Headwaters through three disciplined daily channels: Mindset &amp; First Principles in the morning, Systems &amp; Capital in the afternoon, and Personal Alignment &amp; Spirit at night—maturing three fruits each week toward twelfthfruit Wholeness.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" onclick="triggerPushPreview('morning')">
+            <i data-lucide="bell-ring" aria-hidden="true"></i>
+            Test Push Alert
+          </button>
+          <button type="button" class="btn btn-cyan" onclick="rotateMonthlyTrio()">
+            <i data-lucide="refresh-cw" aria-hidden="true"></i>
+            Rotate Monthly Trio
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Strip -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="coord-label">30-Day Immersion</span>
+          <span id="kpi-cycle-day" class="kpi-value">Day 1 / 30</span>
+          <span id="kpi-cycle-week" class="kpi-note">Week 1 of 4 &middot; Fruits 1&ndash;3</span>
+        </div>
+        <div class="kpi-card">
+          <span class="coord-label">Daily Keys Applied</span>
+          <span id="kpi-applied-count" class="kpi-value">0 / 90</span>
+          <span id="kpi-applied-pct" class="kpi-note">0% monthly synthesis</span>
+        </div>
+        <div class="kpi-card">
+          <span class="coord-label">Harvest Maturity</span>
+          <span id="kpi-fruits-count" class="kpi-value">0 / 12</span>
+          <span class="kpi-note">3 fruits matured per week</span>
+        </div>
+        <div class="kpi-card">
+          <span class="coord-label">Master Vault &amp; Ledger</span>
+          <span id="kpi-vault-count" class="kpi-value">30 Books</span>
+          <span id="kpi-saved-count" class="kpi-note">0 saved keys in ledger</span>
+        </div>
+      </div>
+
+      <nav class="jump-bar" aria-label="Dashboard sections">
+        <a class="jump-link" href="#sec-observatory">3D Tree Conduit</a>
+        <a class="jump-link" href="#sec-banquet">Banquet Table (Wks 1&ndash;4)</a>
+        <a class="jump-link" href="#sec-daily">Today's 3 Keys</a>
+        <a class="jump-link" href="#sec-vault">30-Book Master Vault</a>
+        <a class="jump-link" href="#sec-myvault">My Vault Ingestion</a>
+        <a class="jump-link" href="#sec-ledger">Saved Ledger &amp; Alerts</a>
+      </nav>
+    </header>
+
+    <!-- SECTION 1: INTERACTIVE 3D CONDUIT OBSERVATORY -->
+    <section id="sec-observatory" class="section-block">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Living Conduit Observatory: Source &rarr; Stream &rarr; Fruit</h2>
+          <p class="section-sub">
+            Interactive 3D architectural model. The Sovereign Headwater pours Light Water down the central river through three vertical conduits across four weekly canopy tiers. Click any fruit orb or drag to inspect the geometry.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-orbit" onclick="toggleSceneOrbit()">Auto-Orbit: On</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-flow" onclick="toggleStreamFlow()">Stream Flow: On</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="resetCameraView()">Reset View</button>
+        </div>
+      </div>
+
+      <div class="observatory-grid">
+        <div class="canvas-stage">
+          <div class="canvas-toolbar">
+            <span class="coord-label" id="canvas-mode-label">3D WebGL Conduit &middot; Drag to Orbit &middot; Click Any Fruit</span>
+            <div class="filter-pills">
+              <button type="button" class="btn btn-sm btn-ghost" data-week-filter="0" onclick="setCanvasWeekFilter(0)">All 4 Weeks</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-week-filter="1" onclick="setCanvasWeekFilter(1)">Wk 1</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-week-filter="2" onclick="setCanvasWeekFilter(2)">Wk 2</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-week-filter="3" onclick="setCanvasWeekFilter(3)">Wk 3</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-week-filter="4" onclick="setCanvasWeekFilter(4)">Wk 4</button>
+            </div>
+          </div>
+
+          <div id="conduit-canvas-wrap" class="canvas-viewport"></div>
+
+          <div class="fruit-pill-strip" id="canvas-fruit-pills"></div>
+
+          <div class="canvas-legend">
+            <div class="legend-items">
+              <span><span class="legend-dot dot-source"></span>Sovereign Source (Crown)</span>
+              <span><span class="legend-dot dot-morning"></span>08:00 Morning (1, 4, 7, 10)</span>
+              <span><span class="legend-dot dot-afternoon"></span>13:00 Afternoon (2, 5, 8, 11)</span>
+              <span><span class="legend-dot dot-evening"></span>20:00 Evening (3, 6, 9, 12)</span>
+            </div>
+            <span id="canvas-zoom-readout">Tiered 4-Week Canopy</span>
+          </div>
+        </div>
+
+        <!-- Telemetry Inspector Rail -->
+        <aside id="fruit-inspector" class="inspector-card" aria-label="Selected fruit telemetry"></aside>
+      </div>
+    </section>
+
+    <!-- SECTION 2: BANQUET TABLE / 4-WEEK HARVEST NAVIGATOR -->
+    <section id="sec-banquet" class="section-block">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">The Banquet Table: 4-Week Harvest Navigator</h2>
+          <p class="section-sub">
+            12 Fruits divided across 4 weekly immersions (3 fruits per week), aligned column-for-column with your 08:00, 13:00, and 20:00 daily wisdom importations.
+          </p>
+        </div>
+        <div class="coord-label" id="banquet-status-label">Viewing Week 1 of 4</div>
+      </div>
+
+      <!-- Week Navigator Tabs -->
+      <div class="week-tabs" role="tablist" aria-label="Monthly Harvest Weeks">
+        <button type="button" class="week-tab active" data-week-tab="1" onclick="selectBanquetWeek(1)">
+          <span class="week-tab-kicker">Week 1 &middot; Days 1&ndash;7</span>
+          <span class="week-tab-name">Order, Stewardship &amp; Vitality</span>
+        </button>
+        <button type="button" class="week-tab" data-week-tab="2" onclick="selectBanquetWeek(2)">
+          <span class="week-tab-kicker">Week 2 &middot; Days 8&ndash;14</span>
+          <span class="week-tab-name">Discernment, Resilience &amp; Creation</span>
+        </button>
+        <button type="button" class="week-tab" data-week-tab="3" onclick="selectBanquetWeek(3)">
+          <span class="week-tab-kicker">Week 3 &middot; Days 15&ndash;21</span>
+          <span class="week-tab-name">Stillness, Relationships &amp; Courage</span>
+        </button>
+        <button type="button" class="week-tab" data-week-tab="4" onclick="selectBanquetWeek(4)">
+          <span class="week-tab-kicker">Week 4 &middot; Days 22&ndash;30</span>
+          <span class="week-tab-name">Generosity, Legacy &amp; Wholeness</span>
+        </button>
+        <button type="button" class="week-tab" data-week-tab="all" onclick="selectBanquetWeek('all')">
+          <span class="week-tab-kicker">Full Matrix</span>
+          <span class="week-tab-name">All 12 Fruits (4&times;3 Grid)</span>
+        </button>
+      </div>
+
+      <!-- Selected Week 3-Column Banquet Cards -->
+      <div id="banquet-week-cards" class="banquet-columns"></div>
+
+      <!-- Full 4x3 Harvest Matrix (visible when 'all' selected) -->
+      <div id="banquet-full-matrix" class="matrix-table-wrap hidden">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>Weekly Cycle</th>
+              <th>Morning Key (08:00 &middot; Mindset)</th>
+              <th>Afternoon Key (13:00 &middot; Systems)</th>
+              <th>Evening Key (20:00 &middot; Spirit &amp; Source)</th>
+            </tr>
+          </thead>
+          <tbody id="banquet-matrix-body"></tbody>
+        </table>
+      </div>
+
+      <!-- Detailed Fruit Synthesis Dossier -->
+      <article id="fruit-dossier" class="dossier-panel" aria-live="polite"></article>
+    </section>
+
+    <!-- SECTION 3: TODAY'S 3 DAILY KEYS & 30-DAY IMMERSION TRACKER -->
+    <section id="sec-daily" class="section-block">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Today's 3 Daily Keys &amp; 30-Day Immersion</h2>
+          <p class="section-sub">
+            Step through Days 1&ndash;30 of your monthly cycle. Each day pairs your 3 active Micro-Books with the current week's 3 Harvest Fruits.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="stepDay(-1)">&larr; Prev Day</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="stepDay(1)">Next Day &rarr;</button>
+        </div>
+      </div>
+
+      <div class="day-scrubber-bar">
+        <div class="day-scrubber-head">
+          <div>
+            <span class="coord-label" id="scrubber-week-label">WEEK 1 &middot; FRUITS 1, 2, 3</span>
+            <div style="font-weight:600;margin-top:2px;" id="scrubber-day-summary">Day 1 of 30 &mdash; Core Premise</div>
+          </div>
+          <span class="badge badge-emerald" id="scrubber-progress-badge">0 / 3 Keys Applied Today</span>
+        </div>
+        <div id="day-pills-grid" class="day-pills"></div>
+      </div>
+
+      <!-- 3 Daily Key Cards -->
+      <div id="daily-keys-grid" class="keys-trio-grid"></div>
+
+      <!-- Evening Stewardship Reflection + Month-End Synthesis -->
+      <div class="reflection-synthesis-grid">
+        <div class="panel-solid">
+          <span class="coord-label">Evening Stewardship Check-In</span>
+          <h3 class="banquet-title" style="margin-top:var(--space-xs);">Gratitude &amp; Fruit Circulation</h3>
+          <p class="section-sub" style="margin-bottom:var(--space-md);">
+            Wisdom is meant to circulate, not sit hoarded. Record how you applied today's Light Water and who can benefit from its fruit.
+          </p>
+          <div class="field-group">
+            <label class="field-label" for="reflection-input">How did I apply today's keys, and who can I share this fruit with? (Day <span id="reflection-day-num">1</span>)</label>
+            <textarea id="reflection-input" class="textarea-control" oninput="saveDailyReflection(this.value)"></textarea>
+          </div>
+          <div id="reflection-saved-hint" class="cite-line">Saved automatically to your observatory ledger.</div>
+        </div>
+
+        <div class="panel-solid" id="month-end-synthesis-card">
+          <span class="coord-label">Day 30 Synthesis Engine</span>
+          <h3 class="banquet-title" style="margin-top:var(--space-xs);">Monthly Trio &amp; 12th Fruit Convergence</h3>
+          <div id="synthesis-body" style="display:grid;gap:var(--space-sm);margin-top:var(--space-sm);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: MASTER VAULT & ROTATION ENGINE -->
+    <section id="sec-vault" class="section-block">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Micro-Book Master Vault &amp; 3-Slot Rotation</h2>
+          <p class="section-sub">
+            Curated 30-book starter matrix across Mindset, Systems &amp; Capital, and Legacy &amp; Spirit. Lock any book into a daily stream or rotate the trio.
+          </p>
+        </div>
+        <button type="button" class="btn btn-cyan" onclick="rotateMonthlyTrio()">
+          <i data-lucide="shuffle" aria-hidden="true"></i>
+          Auto-Rotate Next 3 Books
+        </button>
+      </div>
+
+      <div class="active-trio-bar">
+        <span class="coord-label">Active 3-Book Monthly Rotation</span>
+        <div id="active-trio-slots" class="trio-slots-grid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="vault-controls">
+          <div class="filter-pills" id="vault-filter-pills">
+            <button type="button" class="btn btn-sm btn-primary" data-track-filter="ALL" onclick="setVaultFilter('ALL')">All Books</button>
+            <button type="button" class="btn btn-sm btn-ghost" data-track-filter="MORNING" onclick="setVaultFilter('MORNING')">Track 1: Morning</button>
+            <button type="button" class="btn btn-sm btn-ghost" data-track-filter="AFTERNOON" onclick="setVaultFilter('AFTERNOON')">Track 2: Afternoon</button>
+            <button type="button" class="btn btn-sm btn-ghost" data-track-filter="EVENING" onclick="setVaultFilter('EVENING')">Track 3: Evening</button>
+            <button type="button" class="btn btn-sm btn-ghost" data-track-filter="CUSTOM" onclick="setVaultFilter('CUSTOM')">My Custom Vault</button>
+          </div>
+          <div class="field-group" style="min-width:240px;">
+            <label class="field-label" for="vault-search-input">Search Title, Author, or Theme</label>
+            <input id="vault-search-input" type="search" class="input-control" oninput="setVaultSearch(this.value)">
+          </div>
+        </div>
+        <div id="vault-books-grid" class="vault-grid" style="margin-top:var(--space-lg);"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: CUSTOM BOOK INGESTION ('MY VAULT') -->
+    <section id="sec-myvault" class="section-block">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Custom Book Ingestion (&ldquo;My Vault&rdquo;)</h2>
+          <p class="section-sub">
+            Plant your own writings, notes, or .txt/.md manuscripts onto your Tree of Life. The distiller segments your text into a 30-day Key sequence.
+          </p>
+        </div>
+      </div>
+
+      <div class="vault-ingest-grid">
+        <div class="panel-solid" style="display:grid;gap:var(--space-md);">
+          <div class="form-row-2">
+            <div class="field-group">
+              <label class="field-label" for="custom-book-title">Book or Manuscript Title</label>
+              <input id="custom-book-title" type="text" class="input-control">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="custom-book-author">Author / Source</label>
+              <input id="custom-book-author" type="text" class="input-control">
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field-group">
+              <label class="field-label" for="custom-book-slot">Target Daily Time Slot</label>
+              <select id="custom-book-slot" class="select-control">
+                <option value="EVENING">Evening (20:00 &mdash; Personal Alignment &amp; Spirit)</option>
+                <option value="MORNING">Morning (08:00 &mdash; Mindset &amp; First Principles)</option>
+                <option value="AFTERNOON">Afternoon (13:00 &mdash; Systems &amp; Leverage)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="custom-book-file">Upload .txt or .md Manuscript</label>
+              <input id="custom-book-file" type="file" accept=".txt,.md,text/plain,text/markdown" class="input-control" onchange="handleCustomFileUpload(this)">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="custom-book-text">Paste Manuscript Chapters, Quotes, or Notes</label>
+            <textarea id="custom-book-text" class="textarea-control" style="min-height:160px;"></textarea>
+          </div>
+
+          <div id="ingest-status" class="status-banner" role="status"></div>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" onclick="distillCustomBook(true)">
+              <i data-lucide="wand-2" aria-hidden="true"></i>
+              Distill &amp; Activate in Daily Slot
+            </button>
+            <button type="button" class="btn btn-ghost" onclick="distillCustomBook(false)">
+              Save to Vault Only
+            </button>
+            <button type="button" class="btn btn-ghost" onclick="loadSampleCustomManuscript()">
+              Load Sample Excerpt
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-solid" style="display:grid;gap:var(--space-md);align-content:start;">
+          <span class="coord-label">Distillation Pipeline Preview</span>
+          <h3 class="banquet-title">How Your Manuscript Enters the Stream</h3>
+          <div class="trace-box">
+            <div class="trace-row"><span class="trace-key">01 Parse</span><span class="trace-val">Segments paragraphs or sentences cleanly into up to 30 sequential daily Keys.</span></div>
+            <div class="trace-row"><span class="trace-key">02 Tag</span><span class="trace-val">Attaches Source &rarr; Stream &rarr; Fruit metadata mapped to your chosen daily slot.</span></div>
+            <div class="trace-row"><span class="trace-key">03 Water</span><span class="trace-val">Feeds directly into Today's 3 Keys dashboard and Month-End Day 30 synthesis.</span></div>
+          </div>
+          <div>
+            <span class="coord-label">Your Uploaded Books</span>
+            <div id="custom-books-list" class="saved-list" style="margin-top:var(--space-sm);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: SAVED KEYS LEDGER & NOTIFICATION SCHEDULE -->
+    <section id="sec-ledger" class="section-block">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Saved Keys Ledger &amp; Notification Schedule</h2>
+          <p class="section-sub">
+            Your personal Master Ledger of bookmarked insights and fruit prompts, alongside customizable daily schedule windows.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-cyan btn-sm" onclick="exportLedgerMarkdown()">
+            <i data-lucide="download" aria-hidden="true"></i>
+            Export Ledger (.md)
+          </button>
+          <button type="button" class="btn btn-danger btn-sm" id="btn-reset-progress" onclick="resetAllProgress(this)">
+            Reset Immersion Progress
+          </button>
+        </div>
+      </div>
+
+      <div class="vault-ingest-grid">
+        <div class="panel-solid" style="display:grid;gap:var(--space-md);align-content:start;">
+          <span class="coord-label">Saved Keys &amp; Harvest Fruits</span>
+          <div id="saved-ledger-list" class="saved-list"></div>
+        </div>
+
+        <div class="panel-solid" style="display:grid;gap:var(--space-md);align-content:start;">
+          <span class="coord-label">Daily Delivery Schedule</span>
+          <div class="schedule-row">
+            <div class="field-group">
+              <label class="field-label" for="time-morning">Morning Slot</label>
+              <input id="time-morning" type="time" class="input-control" value="08:00" onchange="updateScheduleTime('morning', this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="time-afternoon">Afternoon Slot</label>
+              <input id="time-afternoon" type="time" class="input-control" value="13:00" onchange="updateScheduleTime('afternoon', this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="time-evening">Evening Slot</label>
+              <input id="time-evening" type="time" class="input-control" value="20:00" onchange="updateScheduleTime('evening', this.value)">
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="triggerPushPreview('morning')">Preview Morning</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="triggerPushPreview('afternoon')">Preview Afternoon</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="triggerPushPreview('evening')">Preview Evening</button>
+          </div>
+          <p class="cite-line" style="margin:0;">
+            Note: Text-to-Speech uses your browser's built-in Web Speech API. All progress, custom books, and saved ledger items persist via the host observatory store.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>Wisdom Keys Observatory &middot; Grounded in the 4-Week / 12-Fruit Harvest &amp; 30-Day Micro-Book Architecture.</span>
+      <span>Twelfthfruit Source Anchor: Revelation 22:1&ndash;2 &amp; Genesis 2:10 &mdash; Honoring God as the Sovereign Headwater of Life &amp; Truth.</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* =========================================================================
+       1. STRUCTURED DOMAIN DATA (12 HARVEST FRUITS & 30-BOOK MASTER VAULT)
+       ========================================================================= */
+
+    const TWELVE_FRUITS = [
+      {
+        id: 1,
+        week: 1,
+        slot: 'morning',
+        slotLabel: `Morning Key (08:00 · Mindset & First Principles)`,
+        name: `Firstfruit — Foundation`,
+        shortName: `Foundation`,
+        focus: `Clarity, first principles & mental order`,
+        archetypeBook: `The Almanack of Naval Ravikant`,
+        builderQuote: `Seek wealth, not money or status. Wealth is having assets that earn while you sleep. You will not get rich renting out your time.`,
+        builderAuthor: `Naval Ravikant · The Almanack of Naval Ravikant`,
+        scriptureRef: `Proverbs 24:3–4 & Matthew 7:24–25`,
+        scriptureText: `By wisdom a house is built, and through understanding it is established; through knowledge its rooms are filled with rare and beautiful treasures.`,
+        historicalRef: `Marcus Vitruvius Pollio (De Architectura, c. 15 BC)`,
+        historicalNote: `Codified the triad of enduring construction—firmitas (structural footing), utilitas (utility), and venustas (beauty)—demonstrating that no superstructure survives an unexamined foundation.`,
+        bearFruit: `Audit your primary goal today: replace one borrowed status pursuit with one compounding first principle you truly own.`
+      },
+      {
+        id: 2,
+        week: 1,
+        slot: 'afternoon',
+        slotLabel: `Afternoon Key (13:00 · Systems, Capital & Leverage)`,
+        name: `Secondfruit — Stewardship`,
+        shortName: `Stewardship`,
+        focus: `Systems, discipline & resource mastery`,
+        archetypeBook: `Principles: Life and Work`,
+        builderQuote: `Pain + Reflection = Progress. View your life and work as a machine you can step back from, diagnose objectively, and refine.`,
+        builderAuthor: `Ray Dalio · Principles: Life and Work`,
+        scriptureRef: `Luke 16:10`,
+        scriptureText: `Whoever can be trusted with very little can also be trusted with much, and whoever is dishonest with very little will also be dishonest with much.`,
+        historicalRef: `Sextus Julius Frontinus (De Aquaeductu, 97 AD)`,
+        historicalNote: `Appointed Rome's Water Commissioner, Frontinus metered every aqueduct branch, eliminated unauthorized leaks, and established accountable stewardship so clean water reached every neighborhood.`,
+        bearFruit: `Inspect one recurring bottleneck in your work or budget without emotion and install a written checklist to govern it.`
+      },
+      {
+        id: 3,
+        week: 1,
+        slot: 'evening',
+        slotLabel: `Evening Key (20:00 · Personal Alignment & Spirit)`,
+        name: `Thirdfruit — Vitality`,
+        shortName: `Vitality`,
+        focus: `Physical wellness, rhythm & sustainable energy`,
+        archetypeBook: `Atomic Habits & Circadian Mastery`,
+        builderQuote: `You do not rise to the level of your goals. You fall to the level of your systems.`,
+        builderAuthor: `James Clear · Atomic Habits`,
+        scriptureRef: `1 Corinthians 6:19–20`,
+        scriptureText: `Do you not know that your bodies are temples of the Holy Spirit, who is in you, whom you have received from God? Therefore honor God with your bodies.`,
+        historicalRef: `The Rule of Saint Benedict (c. 516 AD)`,
+        historicalNote: `Organized monastic life into an enduring 24-hour rhythm of prayer, manual work, sacred study, and restorative sleep (ora et labora), preserving human vitality across turbulent centuries.`,
+        bearFruit: `Power down glowing feeds 45 minutes before bed tonight, drink clean water, and prepare tomorrow's morning light and movement.`
+      },
+      {
+        id: 4,
+        week: 2,
+        slot: 'morning',
+        slotLabel: `Morning Key (08:00 · Mindset & First Principles)`,
+        name: `Fourthfruit — Discernment`,
+        shortName: `Discernment`,
+        focus: `Truth-seeking, bias removal & clear judgment`,
+        archetypeBook: `Poor Charlie's Almanack / Thinking, Fast and Slow`,
+        builderQuote: `Invert, always invert: turn a situation or problem upside down. Look at it backward—tell me where I am going to die, so I will never go there.`,
+        builderAuthor: `Charlie Munger · Poor Charlie's Almanack`,
+        scriptureRef: `1 Kings 3:9 & Proverbs 18:17`,
+        scriptureText: `So give your servant a discerning heart to govern your people and to distinguish between right and wrong.`,
+        historicalRef: `Socratic Dialectic (Athens, 5th Century BC)`,
+        historicalNote: `Socrates systematically questioned unexamined premises (elenchus) in the agora, separating rigorous truth from flattering rhetoric and herd consensus.`,
+        bearFruit: `Before committing to today's key decision, write down two realistic ways your preferred assumption could fail.`
+      },
+      {
+        id: 5,
+        week: 2,
+        slot: 'afternoon',
+        slotLabel: `Afternoon Key (13:00 · Systems, Capital & Leverage)`,
+        name: `Fifthfruit — Resilience`,
+        shortName: `Resilience`,
+        focus: `Antifragility, adaptation & calm under pressure`,
+        archetypeBook: `Antifragile`,
+        builderQuote: `Wind extinguishes a candle and energizes fire. Likewise with randomness, uncertainty, and chaos: you want to be the fire and wish for the wind.`,
+        builderAuthor: `Nassim Nicholas Taleb · Antifragile`,
+        scriptureRef: `Proverbs 24:16 & James 1:2–4`,
+        scriptureText: `For though the righteous fall seven times, they rise again, but the wicked stumble when calamity strikes.`,
+        historicalRef: `The Venetian Arsenale & Naval Redundancy (12th–16th Century)`,
+        historicalNote: `Venice maintained standardized spare hulls, rigging, and modular assembly lines so sudden storms or maritime losses triggered rapid fleet renewal rather than systemic collapse.`,
+        bearFruit: `Locate one fragile single point of failure in your income, data, or schedule and build one durable margin or backup today.`
+      },
+      {
+        id: 6,
+        week: 2,
+        slot: 'evening',
+        slotLabel: `Evening Key (20:00 · Personal Alignment & Spirit)`,
+        name: `Sixthfruit — Creation`,
+        shortName: `Creation`,
+        focus: `Building, architecture & high-leverage output`,
+        archetypeBook: `Zero to One / The Creative Act`,
+        builderQuote: `Every moment in business happens only once. The next Bill Gates will not build an operating system. Creating new value moves the world from 0 to 1.`,
+        builderAuthor: `Peter Thiel · Zero to One`,
+        scriptureRef: `Genesis 1:27 & Exodus 31:3–5`,
+        scriptureText: `I have filled him with the Spirit of God, with wisdom, with understanding, with knowledge and with all kinds of skills—to make artistic designs.`,
+        historicalRef: `Cathedral Master Masons (Chartres & Reims, 12th–13th Century)`,
+        historicalNote: `Master builders aligned geometric precision, flying buttress load paths, and multi-decade craftsmanship so stone sanctuaries stood as durable offerings of order and beauty.`,
+        bearFruit: `Protect 45 uninterrupted minutes to build one original artifact, system, or written blueprint rather than passively scrolling.`
+      },
+      {
+        id: 7,
+        week: 3,
+        slot: 'morning',
+        slotLabel: `Morning Key (08:00 · Mindset & First Principles)`,
+        name: `Seventhfruit — Stillness`,
+        shortName: `Stillness`,
+        focus: `Rest, inner alignment & emotional equilibrium`,
+        archetypeBook: `Meditations / The Tao Te Ching`,
+        builderQuote: `You have power over your mind—not outside events. Realize this, and you will find strength.`,
+        builderAuthor: `Marcus Aurelius · Meditations`,
+        scriptureRef: `Psalm 46:10 & Isaiah 30:15`,
+        scriptureText: `In repentance and rest is your salvation, in quietness and trust is your strength.`,
+        historicalRef: `The Desert Fathers (Apophthegmata Patrum, 4th Century)`,
+        historicalNote: `Step-by-step practitioners in Egypt withdrew from imperial noise to quiet cells, discovering that stillness lets muddy water settle until truth becomes clear.`,
+        bearFruit: `Begin or reset your day with 10 quiet minutes free of notifications—let urgency settle before choosing your top priority.`
+      },
+      {
+        id: 8,
+        week: 3,
+        slot: 'afternoon',
+        slotLabel: `Afternoon Key (13:00 · Systems, Capital & Leverage)`,
+        name: `Eighthfruit — Relationships`,
+        shortName: `Relationships`,
+        focus: `Trust, leadership, family & community harmony`,
+        archetypeBook: `Thinking in Systems & Relational Stewardship`,
+        builderQuote: `Purposes are deduced from behavior, not from rhetoric or stated goals. A system reveals what it truly values by what it consistently produces.`,
+        builderAuthor: `Donella Meadows · Thinking in Systems`,
+        scriptureRef: `Proverbs 27:17 & Ecclesiastes 4:9–10`,
+        scriptureText: `As iron sharpens iron, so one person sharpens another. Two are better than one, because they have a good return for their labor.`,
+        historicalRef: `Roman Fides & Hanseatic Merchant Covenants (13th Century)`,
+        historicalNote: `Enduring trade networks across the Mediterranean and Baltic thrived when written ledgers were anchored by sworn faithfulness (fides), mutual accountability, and trusted word.`,
+        bearFruit: `Send one specific note of encouragement to a family member, partner, or teammate and take one concrete action to lighten their load.`
+      },
+      {
+        id: 9,
+        week: 3,
+        slot: 'evening',
+        slotLabel: `Evening Key (20:00 · Personal Alignment & Spirit)`,
+        name: `Ninthfruit — Courage`,
+        shortName: `Courage`,
+        focus: `Bold execution, conviction & overcoming fear`,
+        archetypeBook: `Shoe Dog / Man's Search for Meaning`,
+        builderQuote: `The cowards never started and the weak died along the way. That leaves us, ladies and gentlemen—keep going without stopping.`,
+        builderAuthor: `Phil Knight · Shoe Dog`,
+        scriptureRef: `Joshua 1:9 & 2 Timothy 1:7`,
+        scriptureText: `Be strong and courageous. Do not be afraid; do not be discouraged, for the Lord your God will be with you wherever you go.`,
+        historicalRef: `Ernest Shackleton's Endurance Rescue (1914–1917)`,
+        historicalNote: `After pack ice crushed his ship, Shackleton navigated an open 22-foot boat 800 miles across the stormy Southern Ocean, bringing every single crewmember home alive.`,
+        bearFruit: `Name the one faithful step or honest conversation you have been avoiding and initiate the first irreversible action today.`
+      },
+      {
+        id: 10,
+        week: 4,
+        slot: 'morning',
+        slotLabel: `Morning Key (08:00 · Mindset & First Principles)`,
+        name: `Tenthfruit — Generosity`,
+        shortName: `Generosity`,
+        focus: `Value exchange, service & lifting others`,
+        archetypeBook: `The Psychology of Money & Value-as-Service`,
+        builderQuote: `Controlling your time is the highest dividend money pays—and true abundance is measured by what you freely circulate to lift others.`,
+        builderAuthor: `Morgan Housel · The Psychology of Money`,
+        scriptureRef: `Proverbs 11:24–25 & 2 Corinthians 9:6–8`,
+        scriptureText: `A generous person will prosper; whoever refreshes others will be refreshed.`,
+        historicalRef: `The Basiliad of Caesarea (369 AD)`,
+        historicalNote: `Basil the Great transformed voluntary Christian generosity (koinonia) into a permanent civic campus—building one of history's first public hospitals, orphanages, and traveler hospices.`,
+        bearFruit: `Share one hard-earned insight, warm introduction, or practical resource today with zero expectation of repayment.`
+      },
+      {
+        id: 11,
+        week: 4,
+        slot: 'afternoon',
+        slotLabel: `Afternoon Key (13:00 · Systems, Capital & Leverage)`,
+        name: `Eleventhfruit — Legacy`,
+        shortName: `Legacy`,
+        focus: `Long-horizon vision, multi-generational design`,
+        archetypeBook: `The Sovereign Individual / The Outsiders`,
+        builderQuote: `Great capital allocators and builders think in decades, resisting short-term applause to compound durable freedom for those who follow.`,
+        builderAuthor: `William Thorndike & James Dale Davidson · Long-Horizon Blueprints`,
+        scriptureRef: `Proverbs 13:22 & Psalm 145:4`,
+        scriptureText: `A good person leaves an inheritance for their children's children, and one generation commends your works to another.`,
+        historicalRef: `The Great Law of Peace (Haudenosaunee) & Royal Library of Alexandria`,
+        historicalNote: `Paired multi-generational governance—weighing decisions against the seventh generation—with deliberate preservation of accumulated human knowledge for unborn descendants.`,
+        bearFruit: `Write down one enduring principle, skill, or system standard you want still bearing fruit 25 years from today.`
+      },
+      {
+        id: 12,
+        week: 4,
+        slot: 'evening',
+        slotLabel: `Evening Key (20:00 · Personal Alignment & Sovereign Source)`,
+        name: `Twelfthfruit — Wholeness (Sovereign Source)`,
+        shortName: `Wholeness · Source`,
+        focus: `God as the Ultimate, Sovereign Source of all life, wisdom, and truth`,
+        archetypeBook: `Tree of Life Architecture & AI Cycles`,
+        builderQuote: `Data centers, books, and AI are merely irrigation channels—never the deity. All clean wisdom flows downstream from the Sovereign Creator into living fruit for human healing.`,
+        builderAuthor: `William Hardrick · Tree of Life Architecture & AI Cycles`,
+        scriptureRef: `Revelation 22:1–2 & Genesis 2:10`,
+        scriptureText: `Then the angel showed me the river of the water of life, as clear as crystal, flowing from the throne of God and of the Lamb down the middle of the great street of the city. On each side of the river stood the tree of life, bearing twelve crops of fruit, yielding its fruit every month. And the leaves of the tree are for the healing of the nations. (Rev 22:1–2) · A river watering the garden flowed from Eden; from there it was separated into four headwaters. (Gen 2:10)`,
+        historicalRef: `Edenic Headwaters & New Jerusalem Sacred Cosmology`,
+        historicalNote: `From Genesis 2 to Revelation 22, biblical sacred architecture places the Sanctuary at the cosmic springhead—teaching every generation that the river of wisdom originates with God alone, watering earth's systems for the healing of the nations.`,
+        bearFruit: `Close the month in reverent gratitude: acknowledge God as the Sovereign Source of every truth and tool in your life, and dedicate your harvest to healing and service.`
+      }
+    ];
+
+    const MASTER_VAULT_BOOKS = [
+      // Track 1: Morning (Mindset & First Principles)
+      {
+        id: `wk_001`,
+        title: `The Almanack of Naval Ravikant`,
+        author: `Eric Jorgenson`,
+        track: `MORNING`,
+        theme: `Specific Knowledge & Wealth`,
+        keys: [
+          { day: 1, chapter: `Part I: Wealth — Seek Wealth, Not Money or Status`, title: `Specific Knowledge & Leverage`, insight: `Seek wealth, not money or status. Wealth is having assets that earn while you sleep. You will not get rich renting out your time; you must own equity—a piece of a business—to gain true independence.`, action: `Identify one skill or system you are building today that can replicate without your continuous hourly labor.` },
+          { day: 2, chapter: `Part I: Wealth — Build Specific Knowledge`, title: `Un-Trainable Mastery`, insight: `Specific knowledge is found by pursuing your genuine curiosity and passion rather than whatever is fashionable right now. If society can train someone to do it, society can replace you.`, action: `List two intersections of your life experience that no standardized curriculum could ever teach.` },
+          { day: 3, chapter: `Part II: Happiness — Peace from Mind`, title: `Desire as a Contract`, insight: `Desire is a contract you make with yourself to be unhappy until you get what you want. Choose one overarching anchor rather than scattering your peace across a dozen anxious cravings.`, action: `Cancel one unnecessary comparison or obligation today to reclaim quiet mental bandwidth.` }
+        ]
+      },
+      { id: `wk_002`, title: `Poor Charlie's Almanack`, author: `Charlie Munger`, track: `MORNING`, theme: `Mental Models & Inversion`, keys: [{ day: 1, chapter: `Talk Four — Worldly Wisdom`, title: `A Latticework of Mental Models`, insight: `To the man with only a hammer, every problem looks like a nail. Build a multi-disciplinary latticework across mathematics, biology, history, and psychology so reality fits your models cleanly.`, action: `Apply a principle from outside your primary profession to solve a problem on your desk today.` }] },
+      { id: `wk_003`, title: `The Psychology of Money`, author: `Morgan Housel`, track: `MORNING`, theme: `Behavior & Enough`, keys: [{ day: 1, chapter: `Chapter 3 — Never Enough`, title: `Defining Enough`, insight: `The hardest financial skill is getting the goalpost to stop moving. Modern wealth is less about spreadsheets and more about knowing when satisfaction protects everything you have built.`, action: `Write down your concrete definition of "enough" for monthly living and peace of mind.` }] },
+      { id: `wk_004`, title: `Thinking, Fast and Slow`, author: `Daniel Kahneman`, track: `MORNING`, theme: `Cognitive Clarity`, keys: [{ day: 1, chapter: `Part I — Two Systems`, title: `Slow Down High-Stakes Judgment`, insight: `System 1 leaps effortlessly to coherent stories from fragmentary clues; System 2 requires deliberate effort to audit base rates and hidden assumptions.`, action: `Pause 60 seconds on one fast conclusion today and check the actual base-rate evidence.` }] },
+      { id: `wk_005`, title: `Antifragile`, author: `Nassim Nicholas Taleb`, track: `MORNING`, theme: `Stress & Optionality`, keys: [{ day: 1, chapter: `Book I — The Antifragile`, title: `Love the Wind`, insight: `Some systems break under volatility, robust systems survive it, and antifragile systems grow stronger because of small stressors and optionality.`, action: `Replace one rigid plan with a barbell approach: high safety at the base, small upside experiments at the edge.` }] },
+      { id: `wk_006`, title: `Atomic Habits`, author: `James Clear`, track: `MORNING`, theme: `Compounding Habits`, keys: [{ day: 1, chapter: `Chapter 1 — Surprising Power`, title: `1% Daily Trajectory`, insight: `Habits are the compound interest of self-stewardship. Small architectural tweaks in your environment shape daily behavior far more reliably than willpower spikes.`, action: `Redesign one physical surface in your room tonight so tomorrow's right action is the easiest path.` }] },
+      { id: `wk_007`, title: `Mindset`, author: `Carol Dweck`, track: `MORNING`, theme: `Growth Capacity`, keys: [{ day: 1, chapter: `Chapter 2 — Inside the Mindsets`, title: `Learning Over Proving`, insight: `A fixed mindset treats every test as a verdict on identity; a growth mindset treats friction as raw telemetry for higher mastery.`, action: `Reframe one awkward mistake from this week into a concrete adjustment rule.` }] },
+      { id: `wk_008`, title: `The Creative Act`, author: `Rick Rubin`, track: `MORNING`, theme: `Attentive Craft`, keys: [{ day: 1, chapter: `Everyone Is a Creator`, title: `Tuning the Antenna`, insight: `Creativity is less about forcing output and more about sharpening your attention to notice patterns and truth others walk right past.`, action: `Spend 15 minutes observing your craft without editing or judging—capture raw notes only.` }] },
+      { id: `wk_009`, title: `Essentialism`, author: `Greg McKeown`, track: `MORNING`, theme: `Disciplined Pursuit`, keys: [{ day: 1, chapter: `Part I — Essence`, title: `Less But Better`, insight: `If you don't prioritize your own life, someone else will. Trade trivial many commitments for the vital few that genuinely move the needle.`, action: `Say a gracious, clear "no" to one low-leverage request today.` }] },
+      { id: `wk_010`, title: `Deep Work`, author: `Cal Newport`, track: `MORNING`, theme: `Undivided Attention`, keys: [{ day: 1, chapter: `Rule #1 — Work Deeply`, title: `Attention Residue`, insight: `Every quick glance at a message leaves attention residue that degrades cognitive depth for twenty minutes afterward. Guarded focus is an economic superpower.`, action: `Block one 60-minute deep-work session today with notifications completely silent.` }] },
+
+      // Track 2: Afternoon (Systems, Capital & Leverage)
+      {
+        id: `wk_011`,
+        title: `Principles: Life and Work`,
+        author: `Ray Dalio`,
+        track: `AFTERNOON`,
+        theme: `Idea Meritocracy & Systems`,
+        keys: [
+          { day: 1, chapter: `Part II: Life Principles — Embrace Reality`, title: `Pain + Reflection = Progress`, insight: `Every time you confront something painful, you stand at a critical juncture: choose healthy, demanding truth or comfortable, destructive delusion.`, action: `Audit one current operational bottleneck objectively without emotional attachment, and write the root cause.` },
+          { day: 2, chapter: `Part III: Work Principles — Idea Meritocracy`, title: `Believability-Weighted Decisions`, insight: `Not all opinions carry equal weight. Weight your decisions toward builders who have repeatedly accomplished the exact outcome you seek rather than spectators.`, action: `Verify whether the counsel guiding your top project comes from proven practitioners or commentators.` },
+          { day: 3, chapter: `Part II: Life Principles — Five-Step Process`, title: `Diagnose Before Designing`, insight: `Never jump straight from a problem to a quick patch. Separate symptoms from proximate causes and root system design flaws.`, action: `Trace one recurring mistake back two levels to fix the system rather than blaming willpower.` }
+        ]
+      },
+      { id: `wk_012`, title: `Zero to One`, author: `Peter Thiel`, track: `AFTERNOON`, theme: `Original Monopoly & Secrets`, keys: [{ day: 1, chapter: `Chapter 1 — Challenge of the Future`, title: `Vertical Progress`, insight: `Copying existing models takes the world from 1 to n; creating genuinely new architecture takes the world from 0 to 1. Ask what important truth very few people agree with you on.`, action: `Articulate one underserved problem where you can build a tenfold better solution.` }] },
+      { id: `wk_013`, title: `The Sovereign Individual`, author: `Davidson & Rees-Mogg`, track: `AFTERNOON`, theme: `Information Age Sovereignty`, keys: [{ day: 1, chapter: `Chapter 6 — Megapolitics of Information`, title: `Micro-Processing & Autonomy`, insight: `Shifts in information technology redraw the boundaries of wealth and agency, rewarding individuals who pair portable intellect with durable digital infrastructure.`, action: `Audit your personal data, skills, and income channels for resilience and autonomy.` }] },
+      { id: `wk_014`, title: `Thinking in Systems`, author: `Donella Meadows`, track: `AFTERNOON`, theme: `Feedback Loops & Leverage`, keys: [{ day: 1, chapter: `Chapter 1 — The Basics`, title: `Stocks, Flows & Delays`, insight: `A system's behavior arises from its feedback loops and delays, not isolated events. Changing information flows often transforms outcomes faster than pushing harder on outputs.`, action: `Map the main stock, inflow, and outflow of one key system in your life or business.` }] },
+      { id: `wk_015`, title: `The Innovator's Dilemma`, author: `Clayton Christensen`, track: `AFTERNOON`, theme: `Disruptive Architecture`, keys: [{ day: 1, chapter: `Chapter 2 — Value Networks`, title: `Serving Overlooked Edges`, insight: `Incumbents rarely fail from stupidity; they fail because their best customers reward incremental polish while disruptive simplicity quietly matures from below.`, action: `Identify one overly complex workflow you can simplify for underserved people.` }] },
+      { id: `wk_016`, title: `High Output Management`, author: `Andrew Grove`, track: `AFTERNOON`, theme: `Managerial Leverage`, keys: [{ day: 1, chapter: `Chapter 3 — Managerial Leverage`, title: `Black-Box Output`, insight: `A leader's true output equals the output of their organization plus the output of neighboring teams influenced by clear training and indicators.`, action: `Identify the single limiting step in your daily workflow and remove friction there first.` }] },
+      { id: `wk_017`, title: `The Intelligent Investor`, author: `Benjamin Graham`, track: `AFTERNOON`, theme: `Margin of Safety`, keys: [{ day: 1, chapter: `Chapter 20 — Margin of Safety`, title: `Buffer Against Error`, insight: `Confronted with a challenge to distill sound investing into three words, Graham offered: Margin of Safety. Never price a system for perfection.`, action: `Calculate the downside buffer on your next major commitment before signing.` }] },
+      { id: `wk_018`, title: `Shoe Dog`, author: `Phil Knight`, track: `AFTERNOON`, theme: `Builder Grit & Cashflow`, keys: [{ day: 1, chapter: `1964 — Dawn`, title: `Belief Before Validation`, insight: `Builders rarely see the whole highway at dawn; they prove product conviction with bruised soles, honest partnerships, and relentless cashflow vigilance.`, action: `Ship or test one tangible deliverable with real people rather than refining it in private.` }] },
+      { id: `wk_019`, title: `The Outsiders`, author: `William Thorndike`, track: `AFTERNOON`, theme: `Capital Allocation`, keys: [{ day: 1, chapter: `Introduction — Radical Rationality`, title: `The CEO as Allocator`, insight: `Unconventional top performers focused on per-share long-term value rather than empire size—decentralizing operations while keeping capital allocation disciplined.`, action: `Evaluate where your next hour or dollar generates the highest multi-year return.` }] },
+      { id: `wk_020`, title: `7 Powers`, author: `Hamilton Helmer`, track: `AFTERNOON`, theme: `Strategic Moats`, keys: [{ day: 1, chapter: `Chapter 1 — Scale Economies`, title: `Enduring Competitive Advantage`, insight: `True strategic power pairs a meaningful customer benefit with an explicit barrier—scale, network economies, counter-positioning, or switching costs—that rivals cannot easily copy.`, action: `Name the one structural moat you are steadily compounding in your craft.` }] },
+
+      // Track 3: Evening (Legacy, Philosophy, Spirit & Custom Vault)
+      {
+        id: `wk_021`,
+        title: `Tree of Life Architecture & AI Cycles`,
+        author: `William Hardrick (Author Vault)`,
+        track: `EVENING`,
+        theme: `Source → Stream → Fruit`,
+        keys: [
+          { day: 1, chapter: `Foundations — Root-to-Canopy Structural Order`, title: `Living Systems Over Linear Extraction`, insight: `A system built on the Tree of Life grows from deep, hidden roots into self-sustaining fruit—recycling energy in closed loops rather than consuming its own foundation.`, action: `Examine your primary project today: does it compound energy back into people and order, or exhaust its own roots?` },
+          { day: 2, chapter: `Cycles & Resonance — Pattern Recognition`, title: `Technology as Conduit, Never Deity`, insight: `Data centers, search engines, and AI are irrigation channels designed to draw clean truth upward into practical fruit. Honor the Sovereign Source upstream while stewarding the stream humbly.`, action: `Define one moral and structural boundary governing an automated workflow you use this week.` },
+          { day: 3, chapter: `Harvest Synthesis — 12 Fruits & Healing`, title: `Monthly Healing for Families & Nations`, insight: `Wisdom is not hoarded inside dashboards; like the leaves and twelve monthly crops beside the river of life, real insight is measured by wholeness, peace, and service.`, action: `Dedicate tonight's stillness to gratitude and one act of healing service tomorrow.` }
+        ]
+      },
+      { id: `wk_022`, title: `Meditations`, author: `Marcus Aurelius`, track: `EVENING`, theme: `Inner Citadel`, keys: [{ day: 1, chapter: `Book IV`, title: `Retreat Into Your Own Mind`, insight: `Nowhere can a person find a quieter or more untroubled retreat than in their own soul—especially when ordered around justice, restraint, and duty.`, action: `Release one grievance from today before going to sleep.` }] },
+      { id: `wk_023`, title: `The Book of Proverbs & Revelation 22`, author: `Sacred Wisdom Scripture`, track: `EVENING`, theme: `Sovereign Wisdom & River of Life`, keys: [{ day: 1, chapter: `Proverbs 3 & Revelation 22:1–2`, title: `The Crystal River & Twelve Fruits`, insight: `Trust in the Lord with all your heart; the river of the water of life flows from the throne of God, nourishing the tree of life to bear twelve crops of fruit for the healing of the nations.`, action: `Read Revelation 22:1–2 and Genesis 2:10 slowly tonight, thanking God as the Sovereign Source of wisdom.` }] },
+      { id: `wk_024`, title: `Man's Search for Meaning`, author: `Viktor Frankl`, track: `EVENING`, theme: `Purpose Under Trial`, keys: [{ day: 1, chapter: `Part I — Experiences`, title: `The Last Human Freedom`, insight: `Everything can be taken from a person except one thing: to choose one's attitude in any given set of circumstances and live toward responsible meaning.`, action: `Name who or what is waiting on your faithfulness tomorrow morning.` }] },
+      { id: `wk_025`, title: `The Tao Te Ching`, author: `Lao Tzu`, track: `EVENING`, theme: `Effortless Order`, keys: [{ day: 1, chapter: `Chapter 8`, title: `Highest Good Is Like Water`, insight: `Supreme goodness resembles water: it nourishes ten thousand things without striving and settles cleanly in low places others overlook.`, action: `Practice quiet service today without announcing it.` }] },
+      { id: `wk_026`, title: `Letters from a Stoic`, author: `Seneca`, track: `EVENING`, theme: `Stewardship of Time`, keys: [{ day: 1, chapter: `Letter I — On Saving Time`, title: `Reclaim Today`, insight: `We do not receive a short life; we squander much of it. Gather and guard your hours with the same care you guard your capital.`, action: `Audit where one unguarded hour leaked today and reclaim it tomorrow.` }] },
+      { id: `wk_027`, title: `The Art of Learning`, author: `Josh Waitzkin`, track: `EVENING`, theme: `Depth & Recovery`, keys: [{ day: 1, chapter: `Chapter 11 — Making Smaller Circles`, title: `Oscillation & Recovery`, insight: `Peak performance is built in waves of intense focus followed by deliberate restoration. Without recovery, stress breaks rather than builds capacity.`, action: `Honor an intentional evening wind-down as part of tomorrow's strength.` }] },
+      { id: `wk_028`, title: `Outwitting the Devil`, author: `Napoleon Hill`, track: `EVENING`, theme: `Definiteness of Purpose`, keys: [{ day: 1, chapter: `Chapter 3 — Drifting`, title: `Refuse to Drift`, insight: `Ninety-eight percent of trouble begins with drifting—accepting conditions passively instead of exercising definite, disciplined purpose.`, action: `Write one definite sentence stating your primary aim for the coming week.` }] },
+      { id: `wk_029`, title: `As a Man Thinketh`, author: `James Allen`, track: `EVENING`, theme: `Thought Architecture`, keys: [{ day: 1, chapter: `Thought and Character`, title: `The Garden of the Mind`, insight: `A person's mind may be likened to a garden, which may be intelligently cultivated or allowed to run wild; nothing grows without seed and tending.`, action: `Plant one truthful, courageous thought before sleep tonight.` }] },
+      { id: `wk_030`, title: `The Real Book of Life (Personal Vault)`, author: `Steward Archive`, track: `EVENING`, theme: `Living Synthesis`, keys: [{ day: 1, chapter: `Chapter 1 — Rooted by Living Streams`, title: `Integrating External Mastery & Spirit`, insight: `External playbooks explain how the world operates; internal spiritual alignment ensures you remember why you build and whom you serve.`, action: `Record one personal insight from today's lived experience into your own manuscript.` }] }
+    ];
+
+    /* =========================================================================
+       2. APPLICATION STATE & PERSISTENCE
+       ========================================================================= */
+
+    const DEFAULT_STATE = {
+      currentDay: 1,
+      selectedWeek: 1,
+      selectedFruitId: 1,
+      appliedKeys: {},          // key: "day_slot" -> true
+      maturedFruits: {},        // key: fruitId -> true
+      savedKeys: [],            // array of { id, label, title, source, text, action }
+      reflections: {},          // key: day -> string
+      activeTrio: {
+        morning: `wk_001`,
+        afternoon: `wk_011`,
+        evening: `wk_021`
+      },
+      scheduleTimes: {
+        morning: `08:00`,
+        afternoon: `13:00`,
+        evening: `20:00`
+      },
+      customBooks: [],
+      vaultFilter: `ALL`,
+      vaultSearch: ``
+    };
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    let appState = deepClone(DEFAULT_STATE);
+    let sceneController = {
+      autoOrbit: true,
+      streamFlow: true,
+      weekFilter: 0,
+      resetViewFn: null,
+      updateSelectionFn: null
+    };
+    let activeSpeechId = null;
+
+    function cloneState() {
+      return JSON.parse(JSON.stringify(appState));
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState(cloneState());
+        }
+      } catch (err) {
+        // Ignore transient save errors cleanly
+      }
+    }
+
+    function getAllBooks() {
+      return [...MASTER_VAULT_BOOKS, ...(appState.customBooks || [])];
+    }
+
+    function getBookById(bookId) {
+      const all = getAllBooks();
+      return all.find(b => b.id === bookId) || all[0];
+    }
+
+    function getWeekFromDay(day) {
+      if (day <= 7) return 1;
+      if (day <= 14) return 2;
+      if (day <= 21) return 3;
+      return 4;
+    }
+
+    function getFruitsForWeek(weekNum) {
+      return TWELVE_FRUITS.filter(f => f.week === weekNum);
+    }
+
+    function getFruitForDaySlot(day, slot) {
+      const week = getWeekFromDay(day);
+      return TWELVE_FRUITS.find(f => f.week === week && f.slot === slot) || TWELVE_FRUITS[0];
+    }
+
+    function getBookKeyForDay(book, day, slot) {
+      if (!book || !book.keys || book.keys.length === 0) {
+        const fruit = getFruitForDaySlot(day, slot);
+        return {
+          chapter: `Day ${day} Synthesis`,
+          title: fruit.shortName,
+          insight: fruit.builderQuote,
+          action: fruit.bearFruit
+        };
+      }
+      const exact = book.keys.find(k => k.day === day);
+      if (exact) return exact;
+
+      // Cycle deterministically through rich multi-day stages across 30 days
+      const base = book.keys[(day - 1) % book.keys.length];
+      const phaseLabel = day === 1 ? `Core Premise` : day === 15 ? `Mid-Cycle Turning Point` : day === 30 ? `Final Month Synthesis` : `Day ${day} Distillation`;
+      const fruit = getFruitForDaySlot(day, slot);
+      return {
+        chapter: `${base.chapter} · ${phaseLabel}`,
+        title: `${base.title} (${fruit.shortName})`,
+        insight: base.insight,
+        action: `${base.action} (Aligned with ${fruit.name})`
+      };
+    }
+
+    /* =========================================================================
+       3. RENDERING FUNCTIONS
+       ========================================================================= */
+
+    function renderKPIs() {
+      const appliedCount = Object.keys(appState.appliedKeys).filter(k => appState.appliedKeys[k]).length;
+      const maturedCount = Object.keys(appState.maturedFruits).filter(k => appState.maturedFruits[k]).length;
+      const totalBooks = getAllBooks().length;
+      const savedCount = (appState.savedKeys || []).length;
+      const week = getWeekFromDay(appState.currentDay);
+      const weekFruits = getFruitsForWeek(week).map(f => f.id).join(', ');
+
+      const elDay = document.getElementById('kpi-cycle-day');
+      const elWeek = document.getElementById('kpi-cycle-week');
+      const elApplied = document.getElementById('kpi-applied-count');
+      const elPct = document.getElementById('kpi-applied-pct');
+      const elFruits = document.getElementById('kpi-fruits-count');
+      const elVault = document.getElementById('kpi-vault-count');
+      const elSaved = document.getElementById('kpi-saved-count');
+
+      if (elDay) elDay.textContent = `Day ${appState.currentDay} / 30`;
+      if (elWeek) elWeek.textContent = `Week ${week} of 4 · Fruits ${weekFruits}`;
+      if (elApplied) elApplied.textContent = `${appliedCount} / 90`;
+      if (elPct) elPct.textContent = `${Math.round((appliedCount / 90) * 100)}% monthly synthesis`;
+      if (elFruits) elFruits.textContent = `${maturedCount} / 12`;
+      if (elVault) elVault.textContent = `${totalBooks} Books`;
+      if (elSaved) elSaved.textContent = `${savedCount} saved keys in ledger`;
+    }
+
+    function renderCanvasFruitPills() {
+      const container = document.getElementById('canvas-fruit-pills');
+      if (!container) return;
+      container.innerHTML = TWELVE_FRUITS.map(f => {
+        const activeClass = f.id === appState.selectedFruitId ? ' active' : '';
+        const maturedMark = appState.maturedFruits[f.id] ? ' ✓' : '';
+        return `<button type="button" class="fruit-chip${activeClass}" onclick="selectFruitFromAnywhere(${f.id})">${f.id}. ${f.shortName}${maturedMark}</button>`;
+      }).join('');
+    }
+
+    function renderInspectorRail() {
+      const rail = document.getElementById('fruit-inspector');
+      if (!rail) return;
+      const fruit = TWELVE_FRUITS.find(f => f.id === appState.selectedFruitId) || TWELVE_FRUITS[0];
+      const isMatured = Boolean(appState.maturedFruits[fruit.id]);
+      const badgeClass = fruit.slot === 'morning' ? 'badge-gold' : fruit.slot === 'afternoon' ? 'badge-cyan' : 'badge-emerald';
+      const slotTime = appState.scheduleTimes[fruit.slot] || '08:00';
+      const activeBook = getBookById(appState.activeTrio[fruit.slot]);
+
+      rail.className = fruit.id === 12 ? 'inspector-card is-sovereign' : 'inspector-card';
+      rail.innerHTML = `
+        <div class="key-meta-row">
+          <span class="badge ${badgeClass}">Week ${fruit.week} &middot; ${slotTime} ${fruit.slot.toUpperCase()}</span>
+          <span class="coord-label">${isMatured ? 'MATURED' : 'GROWING'}</span>
+        </div>
+        <div>
+          <h3 class="banquet-title">${fruit.name}</h3>
+          <p class="banquet-focus" style="margin-top:4px;">${fruit.focus}</p>
+        </div>
+        <div class="trace-box">
+          <div class="trace-row">
+            <span class="trace-key">Source</span>
+            <span class="trace-val">${fruit.id === 12 ? 'God the Sovereign Creator (Rev 22:1–2 · Gen 2:10)' : `${fruit.scriptureRef} — Sovereign Order`}</span>
+          </div>
+          <div class="trace-row">
+            <span class="trace-key">Stream</span>
+            <span class="trace-val">${activeBook.title} (${fruit.historicalRef})</span>
+          </div>
+          <div class="trace-row">
+            <span class="trace-key">Fruit</span>
+            <span class="trace-val">${fruit.bearFruit}</span>
+          </div>
+        </div>
+        <div style="background-color:var(--surface-well);border:var(--hairline);border-radius:var(--rounded);padding:var(--space-md);">
+          <span class="pillar-label">${fruit.id === 12 ? 'Sovereign Anchor' : 'Builder / Thinker Witness'}</span>
+          <p style="margin:var(--space-xs) 0 0 0;color:var(--on-surface-soft);font-size:0.9rem;">&ldquo;${fruit.builderQuote}&rdquo;</p>
+          <div class="cite-line">${fruit.builderAuthor}</div>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn ${isMatured ? 'btn-applied' : 'btn-primary'} btn-sm" onclick="toggleFruitMatured(${fruit.id})">
+            ${isMatured ? '✓ Fruit Matured' : 'Mark Fruit Matured'}
+          </button>
+          <a class="btn btn-ghost btn-sm" href="#sec-banquet" onclick="selectBanquetWeek(${fruit.week})">
+            Open in Banquet Table
+          </a>
+        </div>
+      `;
+    }
+
+    function renderBanquetTable() {
+      // Update week tab buttons
+      document.querySelectorAll('[data-week-tab]').forEach(btn => {
+        const val = btn.getAttribute('data-week-tab');
+        const isActive = String(appState.selectedWeek) === String(val);
+        btn.classList.toggle('active', isActive);
+      });
+
+      const statusLabel = document.getElementById('banquet-status-label');
+      const cardsContainer = document.getElementById('banquet-week-cards');
+      const matrixContainer = document.getElementById('banquet-full-matrix');
+      const matrixBody = document.getElementById('banquet-matrix-body');
+
+      if (!cardsContainer || !matrixContainer || !matrixBody) return;
+
+      if (appState.selectedWeek === 'all') {
+        if (statusLabel) statusLabel.textContent = `Full Monthly Banquet Matrix (12 Fruits ÷ 4 Weeks)`;
+        cardsContainer.classList.add('hidden');
+        matrixContainer.classList.remove('hidden');
+
+        matrixBody.innerHTML = [1, 2, 3, 4].map(wk => {
+          const wkFruits = getFruitsForWeek(wk);
+          const cells = ['morning', 'afternoon', 'evening'].map(slot => {
+            const f = wkFruits.find(item => item.slot === slot);
+            const activeCls = f.id === appState.selectedFruitId ? ' active' : '';
+            const mat = appState.maturedFruits[f.id] ? ' ✓' : '';
+            return `
+              <td>
+                <button type="button" class="matrix-cell-btn${activeCls}" onclick="selectFruitFromAnywhere(${f.id})">
+                  <span class="coord-label" style="color:${slot === 'morning' ? 'var(--primary)' : slot === 'afternoon' ? 'var(--tertiary)' : 'var(--positive)'};">Fruit ${f.id}${mat}</span>
+                  <strong style="color:var(--on-surface);">${f.shortName}</strong>
+                  <span style="color:var(--on-surface-variant);font-size:0.8125rem;">${f.focus}</span>
+                </button>
+              </td>
+            `;
+          }).join('');
+          return `<tr><td><strong style="color:var(--primary);">Week ${wk}</strong><div class="cite-line">Days ${wk === 1 ? '1–7' : wk === 2 ? '8–14' : wk === 3 ? '15–21' : '22–30'}</div></td>${cells}</tr>`;
+        }).join('');
+      } else {
+        const wkNum = Number(appState.selectedWeek) || 1;
+        if (statusLabel) statusLabel.textContent = `Viewing Week ${wkNum} of 4 · 3 Daily Importations`;
+        cardsContainer.classList.remove('hidden');
+        matrixContainer.classList.add('hidden');
+
+        const wkFruits = getFruitsForWeek(wkNum);
+        cardsContainer.innerHTML = ['morning', 'afternoon', 'evening'].map(slot => {
+          const f = wkFruits.find(item => item.slot === slot);
+          const isSelected = f.id === appState.selectedFruitId;
+          const isMatured = Boolean(appState.maturedFruits[f.id]);
+          const badgeClass = slot === 'morning' ? 'badge-gold' : slot === 'afternoon' ? 'badge-cyan' : 'badge-emerald';
+          const twelfthCls = f.id === 12 ? ' is-twelfth' : '';
+          const selCls = isSelected ? ' selected' : '';
+          const timeStr = appState.scheduleTimes[slot] || '08:00';
+          return `
+            <div class="banquet-card${twelfthCls}${selCls}" tabindex="0" role="button" onclick="selectFruitFromAnywhere(${f.id})" onkeydown="handleCardKey(event, ${f.id})">
+              <div style="display:grid;gap:var(--space-sm);">
+                <div class="key-meta-row">
+                  <span class="badge ${badgeClass}">${timeStr} &middot; ${slot.toUpperCase()}</span>
+                  <span class="coord-label">${isMatured ? '✓ MATURED' : `FRUIT ${f.id} OF 12`}</span>
+                </div>
+                <h3 class="banquet-title">${f.name}</h3>
+                <p class="banquet-focus">${f.focus}</p>
+              </div>
+              <div style="display:grid;gap:var(--space-xs);padding-top:var(--space-sm);border-top:var(--hairline);">
+                <div class="cite-line" style="margin:0;">Scripture: ${f.scriptureRef}</div>
+                <div class="cite-line" style="margin:0;">History: ${f.historicalRef}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderFruitDossier();
+    }
+
+    function renderFruitDossier() {
+      const dossier = document.getElementById('fruit-dossier');
+      if (!dossier) return;
+      const f = TWELVE_FRUITS.find(item => item.id === appState.selectedFruitId) || TWELVE_FRUITS[0];
+      const isMatured = Boolean(appState.maturedFruits[f.id]);
+      const badgeClass = f.slot === 'morning' ? 'badge-gold' : f.slot === 'afternoon' ? 'badge-cyan' : 'badge-emerald';
+
+      dossier.className = f.id === 12 ? 'dossier-panel is-twelfth' : 'dossier-panel';
+      dossier.innerHTML = `
+        <div class="dossier-top">
+          <div style="display:grid;gap:var(--space-xs);">
+            <div style="display:flex;flex-wrap:wrap;gap:var(--space-sm);align-items:center;">
+              <span class="badge ${badgeClass}">${f.slotLabel}</span>
+              <span class="coord-label">Week ${f.week} Harvest &middot; Archetype: ${f.archetypeBook}</span>
+            </div>
+            <h3 class="section-title" style="margin-top:var(--space-xs);">${f.name}</h3>
+            <p class="section-sub" style="margin:0;">${f.focus}</p>
+          </div>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="speakText('fruit_${f.id}', \`${escapeForBacktick(`${f.name}. ${f.builderQuote}. Scripture from ${f.scriptureRef}: ${f.scriptureText}. Bear Fruit action: ${f.bearFruit}`)}\`)">
+              Listen
+            </button>
+            <button type="button" class="btn btn-cyan btn-sm" onclick="saveFruitToLedger(${f.id})">
+              Save to Ledger
+            </button>
+            <button type="button" class="btn ${isMatured ? 'btn-applied' : 'btn-primary'} btn-sm" onclick="toggleFruitMatured(${f.id})">
+              ${isMatured ? '✓ Harvest Matured' : 'Mark Fruit Matured'}
+            </button>
+          </div>
+        </div>
+
+        <div class="dossier-grid">
+          <div class="dossier-pillar">
+            <span class="pillar-label">1. Builder / Thinker Witness</span>
+            <p class="quote-text">&ldquo;${f.builderQuote}&rdquo;</p>
+            <div class="cite-line">&mdash; ${f.builderAuthor}</div>
+          </div>
+
+          <div class="dossier-pillar">
+            <span class="pillar-label pillar-label-cyan">2. Biblical Scripture Reference</span>
+            <p class="quote-text">&ldquo;${f.scriptureText}&rdquo;</p>
+            <div class="cite-line">&mdash; ${f.scriptureRef}</div>
+          </div>
+
+          <div class="dossier-pillar">
+            <span class="pillar-label pillar-label-emerald">3. Historical Precedent</span>
+            <strong style="color:var(--on-surface);font-size:1rem;">${f.historicalRef}</strong>
+            <p style="margin:var(--space-xs) 0 0 0;color:var(--on-surface-soft);">${f.historicalNote}</p>
+          </div>
+
+          <div class="dossier-pillar">
+            <span class="pillar-label">4. Upstream Attribution (Source &rarr; Stream &rarr; Fruit)</span>
+            <p style="margin:var(--space-xs) 0 0 0;color:var(--on-surface-soft);">
+              <strong style="color:var(--on-surface);">Source:</strong> ${f.id === 12 ? 'God, the Sovereign Throne &amp; Edenic Headwater (Rev 22:1–2; Gen 2:10)' : 'Creator-Ordered Truth &amp; Moral Law'}<br>
+              <strong style="color:var(--on-surface);">Stream:</strong> ${f.archetypeBook} + ${f.historicalRef}<br>
+              <strong style="color:var(--on-surface);">Fruit:</strong> Daily obedience yielding wholeness and healing.
+            </p>
+          </div>
+        </div>
+
+        <div class="action-callout">
+          <div>
+            <span class="pillar-label">Bear Fruit &mdash; Practical Daily Action</span>
+            <p style="margin:4px 0 0 0;color:var(--on-surface);font-weight:500;">${f.bearFruit}</p>
+          </div>
+          <button type="button" class="btn ${isMatured ? 'btn-applied' : 'btn-primary'} btn-sm" onclick="toggleFruitMatured(${f.id})">
+            ${isMatured ? '✓ Completed' : 'Complete Action'}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderDailySection() {
+      const day = appState.currentDay;
+      const week = getWeekFromDay(day);
+      const wkFruits = getFruitsForWeek(week);
+
+      const elWeekLbl = document.getElementById('scrubber-week-label');
+      const elDaySum = document.getElementById('scrubber-day-summary');
+      const elBadge = document.getElementById('scrubber-progress-badge');
+      const pillsGrid = document.getElementById('day-pills-grid');
+
+      if (elWeekLbl) elWeekLbl.textContent = `WEEK ${week} · FRUITS ${wkFruits.map(f => `${f.id} (${f.shortName})`).join(' · ')}`;
+      const arcPhase = day === 1 ? `Core Premise` : day === 15 ? `Mid-Cycle Turning Point` : day === 30 ? `Month-End Synthesis` : `Sequential Node ${day}`;
+      if (elDaySum) elDaySum.textContent = `Day ${day} of 30 — ${arcPhase}`;
+
+      const slots = ['morning', 'afternoon', 'evening'];
+      const appliedToday = slots.filter(s => appState.appliedKeys[`${day}_${s}`]).length;
+      if (elBadge) elBadge.textContent = `${appliedToday} / 3 Keys Applied Today`;
+
+      if (pillsGrid) {
+        let html = '';
+        for (let d = 1; d <= 30; d++) {
+          const all3 = slots.every(s => appState.appliedKeys[`${d}_${s}`]);
+          const cls = `day-pill${d === day ? ' active' : ''}${all3 ? ' completed' : ''}`;
+          html += `<button type="button" class="${cls}" onclick="setCurrentDay(${d})">${d}</button>`;
+        }
+        pillsGrid.innerHTML = html;
+      }
+
+      const cardsGrid = document.getElementById('daily-keys-grid');
+      if (cardsGrid) {
+        cardsGrid.innerHTML = slots.map(slot => {
+          const book = getBookById(appState.activeTrio[slot]);
+          const fruit = getFruitForDaySlot(day, slot);
+          const keyData = getBookKeyForDay(book, day, slot);
+          const applied = Boolean(appState.appliedKeys[`${day}_${slot}`]);
+          const timeVal = appState.scheduleTimes[slot] || '08:00';
+          const badgeClass = slot === 'morning' ? 'badge-gold' : slot === 'afternoon' ? 'badge-cyan' : 'badge-emerald';
+          const slotDesc = slot === 'morning' ? 'Mindset & First Principles' : slot === 'afternoon' ? 'Systems, Capital & Leverage' : 'Personal Alignment & Spirit';
+
+          return `
+            <article class="key-card">
+              <div class="key-card-top">
+                <div class="key-meta-row">
+                  <span class="badge ${badgeClass}">${timeVal} &middot; ${slot.toUpperCase()}</span>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="selectFruitFromAnywhere(${fruit.id})">Fruit ${fruit.id}: ${fruit.shortName}</button>
+                </div>
+                <div class="cite-line" style="margin:0;">Source: ${fruit.id === 12 ? 'God Sovereign Headwater (Rev 22:1–2)' : slotDesc} &rarr; Stream: ${book.title}</div>
+                <h3 class="key-book-title">${book.title}</h3>
+                <div class="key-chapter">${book.author} &middot; ${keyData.chapter}</div>
+                <p class="key-insight-title">${keyData.title}</p>
+                <p class="key-insight-body">${keyData.insight}</p>
+              </div>
+
+              <div style="display:grid;gap:var(--space-sm);">
+                <div class="bear-fruit-box">
+                  <span class="pillar-label">Bear Fruit Prompt</span>
+                  <span style="color:var(--on-surface-soft);font-size:0.9rem;">${keyData.action}</span>
+                </div>
+
+                <div id="deepen-box-${slot}" class="deepen-drawer hidden">
+                  <span class="pillar-label pillar-label-cyan">Interrogate &amp; Deepen This Key</span>
+                  <p style="margin:0;color:var(--on-surface-soft);font-size:0.875rem;">
+                    <strong>1. First-Principles Check:</strong> Where does &ldquo;${keyData.title}&rdquo; contradict your default habit this week?<br>
+                    <strong>2. Conduit Alignment:</strong> How does applying this mature <em>${fruit.name}</em> without turning the tool into an idol?
+                  </p>
+                </div>
+
+                <div class="key-actions">
+                  <button type="button" class="btn ${applied ? 'btn-applied' : 'btn-primary'} btn-sm" onclick="toggleKeyApplied(${day}, '${slot}')">
+                    ${applied ? '✓ Applied' : 'Mark Applied'}
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="saveDailyKeyToLedger(${day}, '${slot}')">
+                    Save Key
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="speakText('day_${day}_${slot}', \`${escapeForBacktick(`${slot} Key from ${book.title}. ${keyData.title}. ${keyData.insight}. Action: ${keyData.action}`)}\`)">
+                    Listen
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="toggleDeepenDrawer('${slot}')">
+                    Deepen
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // Evening Reflection input sync
+      const refNum = document.getElementById('reflection-day-num');
+      const refInput = document.getElementById('reflection-input');
+      if (refNum) refNum.textContent = String(day);
+      if (refInput) refInput.value = appState.reflections[day] || '';
+
+      renderMonthEndSynthesis();
+    }
+
+    function renderMonthEndSynthesis() {
+      const container = document.getElementById('synthesis-body');
+      if (!container) return;
+      const mBook = getBookById(appState.activeTrio.morning);
+      const aBook = getBookById(appState.activeTrio.afternoon);
+      const eBook = getBookById(appState.activeTrio.evening);
+      const maturedCount = Object.keys(appState.maturedFruits).filter(k => appState.maturedFruits[k]).length;
+
+      container.innerHTML = `
+        <p style="margin:0;color:var(--on-surface-soft);">
+          Your 30-day architectural braid links <strong style="color:var(--primary);">${mBook.title}</strong> (Morning Mindset),
+          <strong style="color:var(--tertiary);">${aBook.title}</strong> (Afternoon Systems), and
+          <strong style="color:var(--positive);">${eBook.title}</strong> (Evening Alignment).
+        </p>
+        <div class="trace-box">
+          <div class="trace-row"><span class="trace-key">Weeks 1&ndash;2</span><span class="trace-val">Foundation, Stewardship &amp; Vitality grow into Discernment, Resilience &amp; Creation.</span></div>
+          <div class="trace-row"><span class="trace-key">Weeks 3&ndash;4</span><span class="trace-val">Stillness, Relationships &amp; Courage culminate in Generosity, Legacy &amp; Sovereign Wholeness.</span></div>
+          <div class="trace-row"><span class="trace-key">Status</span><span class="trace-val">${maturedCount} of 12 Harvest Fruits marked matured in this cycle.</span></div>
+        </div>
+      `;
+    }
+
+    function renderMasterVault() {
+      const trioEl = document.getElementById('active-trio-slots');
+      if (trioEl) {
+        const slots = [
+          { key: 'morning', label: `Morning (${appState.scheduleTimes.morning})`, cls: 'badge-gold' },
+          { key: 'afternoon', label: `Afternoon (${appState.scheduleTimes.afternoon})`, cls: 'badge-cyan' },
+          { key: 'evening', label: `Evening (${appState.scheduleTimes.evening})`, cls: 'badge-emerald' }
+        ];
+        trioEl.innerHTML = slots.map(s => {
+          const b = getBookById(appState.activeTrio[s.key]);
+          return `
+            <div class="slot-box">
+              <span class="badge ${s.cls}" style="width:fit-content;">${s.label}</span>
+              <strong style="margin-top:4px;color:var(--on-surface);">${b.title}</strong>
+              <span class="cite-line" style="margin:0;">${b.author} &middot; ${b.theme}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Filter button styling
+      document.querySelectorAll('[data-track-filter]').forEach(btn => {
+        const f = btn.getAttribute('data-track-filter');
+        const active = f === appState.vaultFilter;
+        btn.classList.toggle('btn-primary', active);
+        btn.classList.toggle('btn-ghost', !active);
+      });
+
+      const grid = document.getElementById('vault-books-grid');
+      if (!grid) return;
+      const q = (appState.vaultSearch || '').trim().toLowerCase();
+      const filtered = getAllBooks().filter(b => {
+        const matchTrack = appState.vaultFilter === 'ALL'
+          ? true
+          : appState.vaultFilter === 'CUSTOM'
+            ? Boolean(b.isCustom)
+            : b.track === appState.vaultFilter;
+        const matchQuery = !q || `${b.title} ${b.author} ${b.theme}`.toLowerCase().includes(q);
+        return matchTrack && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p style="color:var(--on-surface-variant);margin:0;">No books match this filter yet. Clear your search or distill a custom book in My Vault below.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(b => {
+        const activeSlots = [];
+        if (appState.activeTrio.morning === b.id) activeSlots.push('Morning');
+        if (appState.activeTrio.afternoon === b.id) activeSlots.push('Afternoon');
+        if (appState.activeTrio.evening === b.id) activeSlots.push('Evening');
+        const isActive = activeSlots.length > 0;
+        const badgeCls = b.track === 'MORNING' ? 'badge-gold' : b.track === 'AFTERNOON' ? 'badge-cyan' : 'badge-emerald';
+
+        return `
+          <div class="book-card${isActive ? ' is-active-slot' : ''}">
+            <div style="display:grid;gap:var(--space-xs);">
+              <div class="key-meta-row">
+                <span class="badge ${badgeCls}">${b.isCustom ? 'MY VAULT' : b.track}</span>
+                ${isActive ? `<span class="coord-label" style="color:var(--primary);">Active: ${activeSlots.join(', ')}</span>` : `<span class="cite-line" style="margin:0;">${b.keys.length} Distilled Nodes</span>`}
+              </div>
+              <strong style="color:var(--on-surface);font-size:1.05rem;">${b.title}</strong>
+              <span class="cite-line" style="margin:0;">${b.author} &middot; ${b.theme}</span>
+            </div>
+            <div class="hero-actions" style="padding-top:var(--space-xs);">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="assignBookToSlot('${b.id}', 'morning')">Set Morning</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="assignBookToSlot('${b.id}', 'afternoon')">Set Afternoon</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="assignBookToSlot('${b.id}', 'evening')">Set Evening</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCustomBooksList() {
+      const container = document.getElementById('custom-books-list');
+      if (!container) return;
+      const list = appState.customBooks || [];
+      if (list.length === 0) {
+        container.innerHTML = `<div class="saved-item"><span style="color:var(--on-surface-variant);">No custom manuscripts uploaded yet. Paste text or upload a .txt/.md file on the left to create your first 30-day track.</span></div>`;
+        return;
+      }
+      container.innerHTML = list.map(b => `
+        <div class="saved-item">
+          <div>
+            <strong style="color:var(--on-surface);">${b.title}</strong>
+            <div class="cite-line">${b.author} &middot; ${b.keys.length} Days Distilled &middot; ${b.track}</div>
+          </div>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-cyan btn-sm" onclick="assignBookToSlot('${b.id}', '${b.track.toLowerCase()}')">Activate</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="removeCustomBook('${b.id}')">Remove</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSavedLedger() {
+      const container = document.getElementById('saved-ledger-list');
+      if (!container) return;
+      const saved = appState.savedKeys || [];
+      if (saved.length === 0) {
+        container.innerHTML = `<div class="saved-item"><span style="color:var(--on-surface-variant);">Your Saved Keys Ledger is empty. Click &ldquo;Save Key&rdquo; on any Daily Key card or &ldquo;Save to Ledger&rdquo; on a Harvest Fruit to collect insights here.</span></div>`;
+        return;
+      }
+      container.innerHTML = saved.map(item => `
+        <div class="saved-item">
+          <div style="display:grid;gap:4px;max-width:56ch;">
+            <span class="coord-label">${item.label}</span>
+            <strong style="color:var(--on-surface);">${item.title}</strong>
+            <p style="margin:0;color:var(--on-surface-soft);font-size:0.9rem;">${item.text}</p>
+            <span class="cite-line" style="margin:0;">Source: ${item.source}</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="removeSavedItem('${item.id}')">Remove</button>
+        </div>
+      `).join('');
+
+      const tM = document.getElementById('time-morning');
+      const tA = document.getElementById('time-afternoon');
+      const tE = document.getElementById('time-evening');
+      if (tM) tM.value = appState.scheduleTimes.morning;
+      if (tA) tA.value = appState.scheduleTimes.afternoon;
+      if (tE) tE.value = appState.scheduleTimes.evening;
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderCanvasFruitPills();
+      renderInspectorRail();
+      renderBanquetTable();
+      renderDailySection();
+      renderMasterVault();
+      renderCustomBooksList();
+      renderSavedLedger();
+      if (typeof sceneController.updateSelectionFn === 'function') {
+        sceneController.updateSelectionFn();
+      }
+    }
+
+    /* =========================================================================
+       4. INTERACTION HANDLERS (HOISTED FUNCTIONS)
+       ========================================================================= */
+
+    function escapeForBacktick(str) {
+      return String(str || '').replace(/`/g, `'`).replace(/\$/g, '');
+    }
+
+    function handleCardKey(evt, fruitId) {
+      if (evt.key === 'Enter' || evt.key === ' ') {
+        evt.preventDefault();
+        selectFruitFromAnywhere(fruitId);
+      }
+    }
+
+    function selectFruitFromAnywhere(fruitId) {
+      appState.selectedFruitId = Number(fruitId);
+      const fruit = TWELVE_FRUITS.find(f => f.id === appState.selectedFruitId);
+      if (fruit && appState.selectedWeek !== 'all') {
+        appState.selectedWeek = fruit.week;
+      }
+      renderKPIs();
+      renderCanvasFruitPills();
+      renderInspectorRail();
+      renderBanquetTable();
+      if (typeof sceneController.updateSelectionFn === 'function') {
+        sceneController.updateSelectionFn();
+      }
+      persistState();
+    }
+
+    function selectBanquetWeek(weekVal) {
+      appState.selectedWeek = weekVal;
+      if (weekVal !== 'all') {
+        const wkNum = Number(weekVal);
+        const currentFruit = TWELVE_FRUITS.find(f => f.id === appState.selectedFruitId);
+        if (!currentFruit || currentFruit.week !== wkNum) {
+          const firstOfWeek = TWELVE_FRUITS.find(f => f.week === wkNum);
+          if (firstOfWeek) appState.selectedFruitId = firstOfWeek.id;
+        }
+      }
+      renderBanquetTable();
+      renderCanvasFruitPills();
+      renderInspectorRail();
+      if (typeof sceneController.updateSelectionFn === 'function') {
+        sceneController.updateSelectionFn();
+      }
+      persistState();
+    }
+
+    function toggleFruitMatured(fruitId) {
+      appState.maturedFruits[fruitId] = !appState.maturedFruits[fruitId];
+      renderAll();
+      persistState();
+    }
+
+    function setCurrentDay(dayNum) {
+      appState.currentDay = Math.max(1, Math.min(30, Number(dayNum)));
+      renderKPIs();
+      renderDailySection();
+      persistState();
+    }
+
+    function stepDay(delta) {
+      let next = appState.currentDay + delta;
+      if (next < 1) next = 30;
+      if (next > 30) next = 1;
+      setCurrentDay(next);
+    }
+
+    function toggleKeyApplied(day, slot) {
+      const k = `${day}_${slot}`;
+      appState.appliedKeys[k] = !appState.appliedKeys[k];
+      renderKPIs();
+      renderDailySection();
+      persistState();
+    }
+
+    function toggleDeepenDrawer(slot) {
+      const el = document.getElementById(`deepen-box-${slot}`);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function saveDailyReflection(val) {
+      appState.reflections[appState.currentDay] = val;
+      persistState();
+    }
+
+    function saveDailyKeyToLedger(day, slot) {
+      const book = getBookById(appState.activeTrio[slot]);
+      const fruit = getFruitForDaySlot(day, slot);
+      const keyData = getBookKeyForDay(book, day, slot);
+      const id = `key_${day}_${slot}_${book.id}`;
+      if (!appState.savedKeys.some(s => s.id === id)) {
+        appState.savedKeys.unshift({
+          id,
+          label: `Day ${day} · ${slot.toUpperCase()} · ${fruit.shortName}`,
+          title: keyData.title,
+          source: `${book.title} (${book.author})`,
+          text: `${keyData.insight} — Action: ${keyData.action}`
+        });
+        renderKPIs();
+        renderSavedLedger();
+        persistState();
+      }
+    }
+
+    function saveFruitToLedger(fruitId) {
+      const f = TWELVE_FRUITS.find(item => item.id === fruitId);
+      if (!f) return;
+      const id = `fruit_${f.id}`;
+      if (!appState.savedKeys.some(s => s.id === id)) {
+        appState.savedKeys.unshift({
+          id,
+          label: `Week ${f.week} Harvest · ${f.slot.toUpperCase()}`,
+          title: f.name,
+          source: `${f.scriptureRef} | ${f.historicalRef}`,
+          text: `${f.builderQuote} — Bear Fruit: ${f.bearFruit}`
+        });
+        renderKPIs();
+        renderSavedLedger();
+        persistState();
+      }
+    }
+
+    function removeSavedItem(id) {
+      appState.savedKeys = (appState.savedKeys || []).filter(item => item.id !== id);
+      renderKPIs();
+      renderSavedLedger();
+      persistState();
+    }
+
+    function assignBookToSlot(bookId, slot) {
+      if (slot !== 'morning' && slot !== 'afternoon' && slot !== 'evening') return;
+      appState.activeTrio[slot] = bookId;
+      renderAll();
+      persistState();
+    }
+
+    function rotateMonthlyTrio() {
+      const all = getAllBooks();
+      const morningPool = all.filter(b => b.track === 'MORNING');
+      const afternoonPool = all.filter(b => b.track === 'AFTERNOON');
+      const eveningPool = all.filter(b => b.track === 'EVENING');
+
+      function pickNext(pool, currentId) {
+        if (pool.length === 0) return currentId;
+        const idx = pool.findIndex(b => b.id === currentId);
+        return pool[(idx + 1) % pool.length].id;
+      }
+
+      appState.activeTrio.morning = pickNext(morningPool, appState.activeTrio.morning);
+      appState.activeTrio.afternoon = pickNext(afternoonPool, appState.activeTrio.afternoon);
+      appState.activeTrio.evening = pickNext(eveningPool, appState.activeTrio.evening);
+
+      renderAll();
+      persistState();
+    }
+
+    function setVaultFilter(track) {
+      appState.vaultFilter = track;
+      renderMasterVault();
+      persistState();
+    }
+
+    function setVaultSearch(val) {
+      appState.vaultSearch = val;
+      renderMasterVault();
+    }
+
+    function showIngestStatus(msg, isError) {
+      const el = document.getElementById('ingest-status');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('visible');
+      el.classList.toggle('is-error', Boolean(isError));
+    }
+
+    function handleCustomFileUpload(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const text = String((evt && evt.target && evt.target.result) || '');
+        const textEl = document.getElementById('custom-book-text');
+        const titleEl = document.getElementById('custom-book-title');
+        if (textEl) textEl.value = text;
+        if (titleEl && !titleEl.value.trim()) {
+          titleEl.value = file.name.replace(/\.(txt|md)$/i, '');
+        }
+        showIngestStatus(`Loaded "${file.name}" (${text.length} characters). Ready to distill into 30-day Keys.`, false);
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSampleCustomManuscript() {
+      const titleEl = document.getElementById('custom-book-title');
+      const authorEl = document.getElementById('custom-book-author');
+      const textEl = document.getElementById('custom-book-text');
+      if (titleEl) titleEl.value = `Stewardship & Living Order Notes`;
+      if (authorEl) authorEl.value = `Personal Archive`;
+      if (textEl) {
+        textEl.value = `Every clear system honors its upstream Source: truth is discovered in creation's order, never invented by machines.\n\nMorning discipline begins by silencing reactive noise so first principles can govern the schedule.\n\nTrue capital stewardship builds closed-loop margins that nourish families and communities rather than exhausting root reserves.`;
+      }
+      showIngestStatus(`Sample excerpt loaded. Click "Distill & Activate in Daily Slot" to generate sequential Keys.`, false);
+    }
+
+    function distillCustomBook(activateImmediately) {
+      const titleEl = document.getElementById('custom-book-title');
+      const authorEl = document.getElementById('custom-book-author');
+      const slotEl = document.getElementById('custom-book-slot');
+      const textEl = document.getElementById('custom-book-text');
+
+      const title = titleEl ? titleEl.value.trim() : '';
+      const author = authorEl && authorEl.value.trim() ? authorEl.value.trim() : 'Personal Vault Author';
+      const track = slotEl ? slotEl.value : 'EVENING';
+      const rawText = textEl ? textEl.value.trim() : '';
+
+      if (!title || rawText.length < 24) {
+        showIngestStatus(`Please provide a book title and at least 24 characters of manuscript text or notes.`, true);
+        return;
+      }
+
+      let chunks = rawText.split(/\n{2,}/).map(c => c.trim()).filter(c => c.length > 10);
+      if (chunks.length < 3) {
+        chunks = rawText.split(/(?<=[.!?])\s+/).map(c => c.trim()).filter(c => c.length > 10);
+      }
+      if (chunks.length === 0) chunks = [rawText];
+
+      const keys = chunks.slice(0, 30).map((chunk, idx) => ({
+        day: idx + 1,
+        chapter: `Section ${idx + 1} — Custom Distillation`,
+        title: `Personal Key ${idx + 1}`,
+        insight: chunk,
+        action: `Apply this personal principle consciously during your ${track.toLowerCase()} stewardship window today.`
+      }));
+
+      const newBook = {
+        id: `custom_${Date.now()}`,
+        title,
+        author,
+        track,
+        theme: `Personal Manuscript`,
+        isCustom: true,
+        keys
+      };
+
+      appState.customBooks.push(newBook);
+      if (activateImmediately) {
+        appState.activeTrio[track.toLowerCase()] = newBook.id;
+      }
+
+      if (titleEl) titleEl.value = '';
+      if (authorEl) authorEl.value = '';
+      if (textEl) textEl.value = '';
+      showIngestStatus(`Distilled "${newBook.title}" into ${keys.length} daily Keys${activateImmediately ? ` and activated in ${track}` : ''}.`, false);
+
+      renderAll();
+      persistState();
+    }
+
+    function removeCustomBook(bookId) {
+      appState.customBooks = (appState.customBooks || []).filter(b => b.id !== bookId);
+      if (appState.activeTrio.morning === bookId) appState.activeTrio.morning = `wk_001`;
+      if (appState.activeTrio.afternoon === bookId) appState.activeTrio.afternoon = `wk_011`;
+      if (appState.activeTrio.evening === bookId) appState.activeTrio.evening = `wk_021`;
+      renderAll();
+      persistState();
+    }
+
+    function updateScheduleTime(slot, val) {
+      if (!val) return;
+      appState.scheduleTimes[slot] = val;
+      renderAll();
+      persistState();
+    }
+
+    function triggerPushPreview(slot) {
+      const toast = document.getElementById('push-toast');
+      const badge = document.getElementById('push-toast-badge');
+      const title = document.getElementById('push-toast-title');
+      const body = document.getElementById('push-toast-body');
+      if (!toast || !badge || !title || !body) return;
+
+      const day = appState.currentDay;
+      const book = getBookById(appState.activeTrio[slot]);
+      const fruit = getFruitForDaySlot(day, slot);
+      const keyData = getBookKeyForDay(book, day, slot);
+      const t = appState.scheduleTimes[slot] || '08:00';
+
+      badge.textContent = `WISDOM KEYS · ${t} · ${fruit.shortName.toUpperCase()}`;
+      title.textContent = `${book.title} — ${keyData.title}`;
+      body.textContent = `${keyData.insight.slice(0, 140)}…`;
+      toast.classList.add('visible');
+    }
+
+    function dismissPushToast() {
+      const toast = document.getElementById('push-toast');
+      if (toast) toast.classList.remove('visible');
+    }
+
+    function speakText(id, content) {
+      if (!('speechSynthesis' in window)) return;
+      if (activeSpeechId === id && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        activeSpeechId = null;
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(content);
+      utter.rate = 0.96;
+      utter.pitch = 1.0;
+      activeSpeechId = id;
+      utter.onend = function() { activeSpeechId = null; };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function exportLedgerMarkdown() {
+      const lines = [
+        `# Wisdom Keys — Saved Master Ledger`,
+        `Cycle Position: Day ${appState.currentDay} of 30 (Week ${getWeekFromDay(appState.currentDay)} of 4)`,
+        ``,
+        `## Active 3-Book Trio`,
+        `- Morning (${appState.scheduleTimes.morning}): ${getBookById(appState.activeTrio.morning).title}`,
+        `- Afternoon (${appState.scheduleTimes.afternoon}): ${getBookById(appState.activeTrio.afternoon).title}`,
+        `- Evening (${appState.scheduleTimes.evening}): ${getBookById(appState.activeTrio.evening).title}`,
+        ``,
+        `## Saved Keys & Harvest Fruits`
+      ];
+
+      (appState.savedKeys || []).forEach((item, idx) => {
+        lines.push(`### ${idx + 1}. ${item.title}`);
+        lines.push(`*${item.label}* — Source: ${item.source}`);
+        lines.push(item.text);
+        lines.push(``);
+      });
+
+      const content = lines.join('\n');
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'wisdom-keys-ledger.md'
+        });
+      }
+    }
+
+    function resetAllProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'Click Again to Confirm Reset';
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = 'Reset Immersion Progress';
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = 'Reset Immersion Progress';
+      appState = deepClone(DEFAULT_STATE);
+      renderAll();
+      persistState();
+    }
+
+    /* =========================================================================
+       5. 3D CONDUIT CANVAS (THREE.JS WEBGL WITH AUTOMATIC 2D CANVAS FALLBACK)
+       ========================================================================= */
+
+    function toggleSceneOrbit() {
+      sceneController.autoOrbit = !sceneController.autoOrbit;
+      const btn = document.getElementById('btn-toggle-orbit');
+      if (btn) btn.textContent = `Auto-Orbit: ${sceneController.autoOrbit ? 'On' : 'Off'}`;
+    }
+
+    function toggleStreamFlow() {
+      sceneController.streamFlow = !sceneController.streamFlow;
+      const btn = document.getElementById('btn-toggle-flow');
+      if (btn) btn.textContent = `Stream Flow: ${sceneController.streamFlow ? 'On' : 'Off'}`;
+    }
+
+    function setCanvasWeekFilter(wk) {
+      sceneController.weekFilter = Number(wk);
+      document.querySelectorAll('[data-week-filter]').forEach(btn => {
+        const w = Number(btn.getAttribute('data-week-filter'));
+        btn.classList.toggle('btn-primary', w === sceneController.weekFilter);
+        btn.classList.toggle('btn-ghost', w !== sceneController.weekFilter);
+      });
+      if (typeof sceneController.updateSelectionFn === 'function') {
+        sceneController.updateSelectionFn();
+      }
+    }
+
+    function resetCameraView() {
+      if (typeof sceneController.resetViewFn === 'function') {
+        sceneController.resetViewFn();
+      }
+    }
+
+    function initConduitVisual() {
+      const container = document.getElementById('conduit-canvas-wrap');
+      if (!container) return;
+
+      // Attempt Three.js WebGL Observatory; fall back cleanly to 2D Canvas if unavailable
+      let webglReady = false;
+      try {
+        if (typeof THREE !== 'undefined') {
+          const testCanvas = document.createElement('canvas');
+          const gl = testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl');
+          if (gl) webglReady = true;
+        }
+      } catch (e) {
+        webglReady = false;
+      }
+
+      if (webglReady) {
+        initThreeConduit(container);
+      } else {
+        initFallback2DConduit(container);
+      }
+    }
+
+    function initThreeConduit(container) {
+      const width = container.clientWidth || 720;
+      const height = container.clientHeight || 480;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x050914);
+      scene.fog = new THREE.FogExp2(0x050914, 0.025);
+
+      const camera = new THREE.PerspectiveCamera(46, width / height, 0.1, 120);
+      let spherical = { theta: 0.45, phi: 1.25, radius: 17.5 };
+
+      function updateCameraFromSpherical() {
+        const sinPhi = Math.sin(spherical.phi);
+        camera.position.set(
+          spherical.radius * sinPhi * Math.sin(spherical.theta),
+          spherical.radius * Math.cos(spherical.phi) + 0.5,
+          spherical.radius * sinPhi * Math.cos(spherical.theta)
+        );
+        camera.lookAt(0, 0.4, 0);
+      }
+      updateCameraFromSpherical();
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      // Lighting
+      const ambient = new THREE.AmbientLight(0x8fa8d6, 0.75);
+      scene.add(ambient);
+      const sourceLight = new THREE.PointLight(0xf5c542, 3.2, 40);
+      sourceLight.position.set(0, 7.2, 0);
+      scene.add(sourceLight);
+      const streamLight = new THREE.PointLight(0x38bdf8, 2.0, 30);
+      streamLight.position.set(0, -3.5, 2.5);
+      scene.add(streamLight);
+
+      // Starfield Milky Way Arch
+      const starGeo = new THREE.BufferGeometry();
+      const starCount = 420;
+      const starPos = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        const angle = (Math.random() - 0.5) * Math.PI * 1.8;
+        const dist = 18 + Math.random() * 24;
+        starPos[i * 3] = Math.cos(angle) * dist;
+        starPos[i * 3 + 1] = 4 + (Math.random() - 0.35) * 16;
+        starPos[i * 3 + 2] = Math.sin(angle) * dist - 4;
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      const starMat = new THREE.PointsMaterial({ color: 0xe2e8f0, size: 0.14, transparent: true, opacity: 0.78 });
+      scene.add(new THREE.Points(starGeo, starMat));
+
+      // Sovereign Crown Source Sphere at Apex (Rev 22:1-2)
+      const crownGroup = new THREE.Group();
+      const crownGeo = new THREE.SphereGeometry(0.95, 32, 32);
+      const crownMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0xf5c542,
+        emissiveIntensity: 0.9,
+        roughness: 0.2
+      });
+      const crownMesh = new THREE.Mesh(crownGeo, crownMat);
+      crownMesh.position.set(0, 6.2, 0);
+      crownGroup.add(crownMesh);
+
+      const haloGeo = new THREE.TorusGeometry(1.55, 0.04, 16, 64);
+      const haloMat = new THREE.MeshBasicMaterial({ color: 0xf5c542 });
+      const haloMesh = new THREE.Mesh(haloGeo, haloMat);
+      haloMesh.position.set(0, 6.2, 0);
+      haloMesh.rotation.x = Math.PI / 2.2;
+      crownGroup.add(haloMesh);
+      scene.add(crownGroup);
+
+      // Central River Column & Root Horizon Rings (4 Weekly Tiers)
+      const trunkGeo = new THREE.CylinderGeometry(0.18, 0.34, 11.4, 24);
+      const trunkMat = new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        emissive: 0x0c4a6e,
+        emissiveIntensity: 0.85,
+        transparent: true,
+        opacity: 0.78
+      });
+      const trunkMesh = new THREE.Mesh(trunkGeo, trunkMat);
+      trunkMesh.position.set(0, 0.3, 0);
+      scene.add(trunkMesh);
+
+      // Base Horizon Disc & Geometric Root Channels
+      const baseRingGeo = new THREE.RingGeometry(1.2, 5.4, 64);
+      const baseRingMat = new THREE.MeshBasicMaterial({ color: 0x1e2e54, side: THREE.DoubleSide });
+      const baseRing = new THREE.Mesh(baseRingGeo, baseRingMat);
+      baseRing.rotation.x = -Math.PI / 2;
+      baseRing.position.set(0, -5.2, 0);
+      scene.add(baseRing);
+
+      // 4 Weekly Canopy Rings + 12 Fruit Orbs
+      const fruitMeshes = [];
+      const tierY = { 1: -3.2, 2: -1.0, 3: 1.2, 4: 3.4 };
+      const slotAngles = { morning: 0, afternoon: (Math.PI * 2) / 3, evening: (Math.PI * 4) / 3 };
+      const slotColors = { morning: 0xf5c542, afternoon: 0x38bdf8, evening: 0x34d399 };
+
+      [1, 2, 3, 4].forEach(wk => {
+        const radius = 4.6 - (wk - 1) * 0.55;
+        const ringGeo = new THREE.TorusGeometry(radius, 0.03, 12, 64);
+        const ringMat = new THREE.MeshBasicMaterial({ color: 0x263c6b });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = tierY[wk];
+        scene.add(ring);
+      });
+
+      // Vertical Pillar Rails for Morning / Afternoon / Evening
+      ['morning', 'afternoon', 'evening'].forEach(slot => {
+        const ang = slotAngles[slot];
+        const pts = [];
+        [1, 2, 3, 4].forEach(wk => {
+          const r = 4.6 - (wk - 1) * 0.55;
+          pts.push(new THREE.Vector3(Math.cos(ang) * r, tierY[wk], Math.sin(ang) * r));
+        });
+        pts.push(new THREE.Vector3(0, 6.2, 0));
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const railGeo = new THREE.TubeGeometry(curve, 36, 0.035, 8, false);
+        const railMat = new THREE.MeshBasicMaterial({ color: slotColors[slot], transparent: true, opacity: 0.45 });
+        scene.add(new THREE.Mesh(railGeo, railMat));
+      });
+
+      // Place the 12 Fruit Orbs & Radial Branches
+      const selectionHaloGeo = new THREE.TorusGeometry(0.68, 0.05, 16, 48);
+      const selectionHaloMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const selectionHalo = new THREE.Mesh(selectionHaloGeo, selectionHaloMat);
+      scene.add(selectionHalo);
+
+      TWELVE_FRUITS.forEach(fruit => {
+        const r = 4.6 - (fruit.week - 1) * 0.55;
+        const ang = slotAngles[fruit.slot] + (fruit.week - 1) * 0.22;
+        const x = Math.cos(ang) * r;
+        const y = tierY[fruit.week];
+        const z = Math.sin(ang) * r;
+
+        // Branch from central trunk to Fruit Orb
+        const branchPts = [
+          new THREE.Vector3(0, y - 0.55, 0),
+          new THREE.Vector3(x * 0.5, y - 0.15, z * 0.5),
+          new THREE.Vector3(x, y, z)
+        ];
+        const branchCurve = new THREE.CatmullRomCurve3(branchPts);
+        const branchGeo = new THREE.TubeGeometry(branchCurve, 16, 0.045, 8, false);
+        const branchMat = new THREE.MeshBasicMaterial({ color: slotColors[fruit.slot], transparent: true, opacity: 0.55 });
+        scene.add(new THREE.Mesh(branchGeo, branchMat));
+
+        const orbSize = fruit.id === 12 ? 0.56 : 0.42;
+        const orbGeo = new THREE.SphereGeometry(orbSize, 24, 24);
+        const orbMat = new THREE.MeshStandardMaterial({
+          color: fruit.id === 12 ? 0xffffff : slotColors[fruit.slot],
+          emissive: fruit.id === 12 ? 0xf5c542 : slotColors[fruit.slot],
+          emissiveIntensity: fruit.id === 12 ? 0.85 : 0.45,
+          roughness: 0.25,
+          metalness: 0.15
+        });
+        const orb = new THREE.Mesh(orbGeo, orbMat);
+        orb.position.set(x, y, z);
+        orb.userData = { fruitId: fruit.id, week: fruit.week };
+        scene.add(orb);
+        fruitMeshes.push(orb);
+      });
+
+      // Flowing Light Water Particles descending from Headwaters down the River
+      const flowCount = 160;
+      const flowGeo = new THREE.BufferGeometry();
+      const flowPos = new Float32Array(flowCount * 3);
+      const flowSpeeds = new Float32Array(flowCount);
+      for (let i = 0; i < flowCount; i++) {
+        const y = -5.2 + Math.random() * 11.4;
+        const spread = 0.28;
+        flowPos[i * 3] = (Math.random() - 0.5) * spread;
+        flowPos[i * 3 + 1] = y;
+        flowPos[i * 3 + 2] = (Math.random() - 0.5) * spread;
+        flowSpeeds[i] = 0.03 + Math.random() * 0.05;
+      }
+      flowGeo.setAttribute('position', new THREE.BufferAttribute(flowPos, 3));
+      const flowMat = new THREE.PointsMaterial({ color: 0xf5c542, size: 0.17, transparent: true, opacity: 0.92 });
+      const flowPoints = new THREE.Points(flowGeo, flowMat);
+      scene.add(flowPoints);
+
+      function updateFruitVisualStates() {
+        fruitMeshes.forEach(mesh => {
+          const fid = mesh.userData.fruitId;
+          const wk = mesh.userData.week;
+          const isSelected = fid === appState.selectedFruitId;
+          const isMatured = Boolean(appState.maturedFruits[fid]);
+          const wkMatches = sceneController.weekFilter === 0 || sceneController.weekFilter === wk;
+
+          const scale = isSelected ? 1.32 : isMatured ? 1.15 : 1.0;
+          mesh.scale.set(scale, scale, scale);
+          mesh.material.emissiveIntensity = isSelected ? 1.1 : isMatured ? 0.78 : wkMatches ? 0.35 : 0.1;
+          mesh.material.opacity = wkMatches ? 1.0 : 0.3;
+          mesh.material.transparent = !wkMatches;
+
+          if (isSelected) {
+            selectionHalo.position.copy(mesh.position);
+          }
+        });
+      }
+
+      sceneController.updateSelectionFn = updateFruitVisualStates;
+      sceneController.resetViewFn = function() {
+        spherical = { theta: 0.45, phi: 1.25, radius: 17.5 };
+        updateCameraFromSpherical();
+      };
+      updateFruitVisualStates();
+
+      // Pointer Drag Orbit + Raycaster Click Selection
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      let isDragging = false;
+      let dragDistance = 0;
+      let prevX = 0;
+      let prevY = 0;
+
+      renderer.domElement.addEventListener('pointerdown', function(e) {
+        isDragging = true;
+        dragDistance = 0;
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+
+      window.addEventListener('pointermove', function(e) {
+        if (!isDragging) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        dragDistance += Math.abs(dx) + Math.abs(dy);
+        prevX = e.clientX;
+        prevY = e.clientY;
+        spherical.theta -= dx * 0.008;
+        spherical.phi = Math.max(0.45, Math.min(2.35, spherical.phi - dy * 0.007));
+        updateCameraFromSpherical();
+      });
+
+      window.addEventListener('pointerup', function(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        if (dragDistance < 6) {
+          const rect = renderer.domElement.getBoundingClientRect();
+          pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(fruitMeshes, false);
+          if (hits.length > 0) {
+            const hitId = hits[0].object.userData.fruitId;
+            selectFruitFromAnywhere(hitId);
+          }
+        }
+      });
+
+      renderer.domElement.addEventListener('wheel', function(e) {
+        e.preventDefault();
+        spherical.radius = Math.max(9.5, Math.min(26, spherical.radius + e.deltaY * 0.01));
+        updateCameraFromSpherical();
+      }, { passive: false });
+
+      window.addEventListener('resize', function() {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (w > 0 && h > 0) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+      });
+
+      // Single Animation Loop
+      let animId = null;
+      function animate() {
+        if (sceneController.autoOrbit && !isDragging) {
+          spherical.theta += 0.0032;
+          updateCameraFromSpherical();
+        }
+        haloMesh.rotation.z += 0.012;
+        selectionHalo.lookAt(camera.position);
+
+        if (sceneController.streamFlow) {
+          const arr = flowGeo.attributes.position.array;
+          for (let i = 0; i < flowCount; i++) {
+            arr[i * 3 + 1] -= flowSpeeds[i];
+            if (arr[i * 3 + 1] < -5.2) {
+              arr[i * 3 + 1] = 6.2;
+            }
+          }
+          flowGeo.attributes.position.needsUpdate = true;
+        }
+
+        renderer.render(scene, camera);
+        animId = requestAnimationFrame(animate);
+      }
+      if (animId) cancelAnimationFrame(animId);
+      animate();
+    }
+
+    function initFallback2DConduit(container) {
+      const lbl = document.getElementById('canvas-mode-label');
+      if (lbl) lbl.textContent = `2D Architectural Conduit View · Click Any Fruit Node`;
+
+      const canvas = document.createElement('canvas');
+      container.innerHTML = '';
+      container.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+      let nodeCoords = [];
+
+      function resize() {
+        canvas.width = container.clientWidth || 720;
+        canvas.height = container.clientHeight || 460;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      canvas.addEventListener('click', function(e) {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        for (const n of nodeCoords) {
+          const dist = Math.hypot(x - n.x, y - n.y);
+          if (dist < 22) {
+            selectFruitFromAnywhere(n.id);
+            break;
+          }
+        }
+      });
+
+      let t = 0;
+      function draw() {
+        t += 0.025;
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.fillStyle = '#050914';
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = w / 2;
+        // Central golden-cyan river
+        const grad = ctx.createLinearGradient(cx, 36, cx, h - 24);
+        grad.addColorStop(0, '#F5C542');
+        grad.addColorStop(0.5, '#38BDF8');
+        grad.addColorStop(1, '#1E2E54');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(cx, 44);
+        ctx.lineTo(cx, h - 26);
+        ctx.stroke();
+
+        // Sovereign Headwaters Crown
+        ctx.fillStyle = '#F5C542';
+        ctx.beginPath();
+        ctx.arc(cx, 42, 16 + Math.sin(t) * 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '11px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('SOVEREIGN SOURCE (REV 22:1-2)', cx, 18);
+
+        nodeCoords = [];
+        const tierYs = { 4: 110, 3: 195, 2: 280, 1: 365 };
+        const slotXs = { morning: cx - w * 0.28, afternoon: cx, evening: cx + w * 0.28 };
+        const slotCols = { morning: '#F5C542', afternoon: '#38BDF8', evening: '#34D399' };
+
+        TWELVE_FRUITS.forEach(f => {
+          const nx = slotXs[f.slot];
+          const ny = tierYs[f.week];
+          nodeCoords.push({ id: f.id, x: nx, y: ny });
+
+          ctx.strokeStyle = slotCols[f.slot];
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(cx, ny + 20);
+          ctx.lineTo(nx, ny);
+          ctx.stroke();
+
+          const sel = f.id === appState.selectedFruitId;
+          ctx.fillStyle = sel ? '#FFFFFF' : slotCols[f.slot];
+          ctx.beginPath();
+          ctx.arc(nx, ny, sel ? 14 : 10, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#E2E8F0';
+          ctx.font = '11px Plus Jakarta Sans, sans-serif';
+          ctx.fillText(`${f.id}. ${f.shortName}`, nx, ny + 25);
+        });
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    /* =========================================================================
+       6. BOOTSTRAP & SHIM INITIALIZATION
+       ========================================================================= */
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            appState = Object.assign(deepClone(DEFAULT_STATE), saved);
+            if (!appState.activeTrio) appState.activeTrio = deepClone(DEFAULT_STATE.activeTrio);
+            if (!appState.scheduleTimes) appState.scheduleTimes = deepClone(DEFAULT_STATE.scheduleTimes);
+          }
+        }
+      } catch (err) {
+        // Proceed with defaults if host state is empty
+      }
+
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+
+      renderAll();
+      initConduitVisual();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
