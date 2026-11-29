@@ -7,6 +7,8 @@ export type FontSizeMode = 'standard' | 'large' | 'xlarge';
 export type ActiveTab =
   | 'start'
   | 'reader'
+  | 'kids'
+  | 'spiritual'
   | 'banquet'
   | 'observatory'
   | 'books'
@@ -16,6 +18,47 @@ export type ActiveTab =
 export type DailySlot = 'morning' | 'afternoon' | 'evening';
 export type TrackType = 'MORNING' | 'AFTERNOON' | 'EVENING';
 export type GrowthDimension = 'Insight' | 'Responsibility' | 'Maturity';
+
+export type KidsCategory =
+  | 'Awareness & Boundaries'
+  | 'Screen & AI Smarts'
+  | 'Friendship & Courage'
+  | 'Brain Tricks & Curiosity'
+  | 'Kindness & Stewardship';
+
+export interface KidsCueCardItem {
+  day: number; // 1..30
+  fruitId: number; // 1..12
+  dimension: GrowthDimension;
+  kidBadge: string; // e.g. 'Sharp Eyes · Insight', 'Wise Choices · Responsibility', 'Brave Heart · Maturity'
+  category: KidsCategory;
+  ageRange: string; // e.g. 'Ages 6–12'
+  title: string;
+  storyScenario: string; // Short relatable story instead of a lecture
+  noticeStep: string; // Notice -> Decide -> Act
+  decideStep: string;
+  actStep: string;
+  greenFlag: string;
+  redFlag: string;
+  sayItScript: string; // Concrete words a kid can say out loud
+  parentTablePrompt: string; // Conversation starter / role-play at home
+  optionalBibleVerseRef: string;
+  optionalBibleVerseText: string;
+}
+
+export interface SpiritualVerseKey {
+  day: number; // 1..30
+  slot: DailySlot;
+  timeDefault: string; // '08:00' | '13:00' | '20:00'
+  fruitId: number; // 1..12
+  dimension: GrowthDimension;
+  themeTitle: string;
+  scriptureRef: string;
+  scriptureText: string;
+  wisdomDistillation: string;
+  heartPractice: string;
+  shortPrayer: string;
+}
 
 export type TranslationLanguage =
   | 'en'
@@ -144,10 +187,11 @@ export interface DailyScheduleTimes {
 
 export interface GrowthPlanProfile {
   completedQuiz: boolean;
-  insightFocus: string; // e.g. 'Cognitive Clarity & Biases', 'First Principles & Wealth', 'Focused Deep Work'
-  responsibilityFocus: string; // e.g. 'Systems & Execution', 'Capital & Leverage', 'Leadership & Moats'
-  maturityFocus: string; // e.g. 'Spiritual & Source Alignment', 'Stoic Inner Calm', 'Generosity & Legacy'
+  insightFocus: string;
+  responsibilityFocus: string;
+  maturityFocus: string;
   dailyMinutes: 5 | 10 | 15;
+  includeSpiritualVerses?: boolean;
 }
 
 export interface TrioHarvestState {
@@ -159,6 +203,11 @@ export interface TrioHarvestState {
   selectedFruitId: number;
   selectedWeek: 1 | 2 | 3 | 4 | 'all';
   growthPlan: GrowthPlanProfile;
+  spiritualModeEnabled: boolean; // Opt-in 3 Bible verses a day
+  appliedSpiritualVerses: Record<string, boolean>; // key: `${day}_${slot}`
+  kidsActiveDay: number; // 1..30, one cue card at a time
+  kidsCompletedDays: number[];
+  kidsSpiritualEnabled: boolean; // Optional Bible verse on Kids cue cards
 }
 
 export interface DailyReminderSettings {
@@ -224,5 +273,11 @@ export const DEFAULT_TRIO_HARVEST_STATE: TrioHarvestState = {
     responsibilityFocus: 'Systems, Discipline & Resource Mastery',
     maturityFocus: 'Sovereign Source, Stillness & Wholeness',
     dailyMinutes: 5,
+    includeSpiritualVerses: false,
   },
+  spiritualModeEnabled: false,
+  appliedSpiritualVerses: {},
+  kidsActiveDay: 1,
+  kidsCompletedDays: [],
+  kidsSpiritualEnabled: false,
 };
