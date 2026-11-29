@@ -34,6 +34,9 @@ export interface KidsCueCardItem {
   category: KidsCategory;
   ageRange: string; // e.g. 'Ages 6–12'
   title: string;
+  kipSpeechBubble: string; // Bold comic-style intro speech bubble from Kip the Compass Fox
+  lifePrinciple: string; // One clear, memorable actionable life principle per card
+  readingConfidenceTip: string; // Short reading-confidence / word-power boost for grade-schoolers
   storyScenario: string; // Short relatable story instead of a lecture
   noticeStep: string; // Notice -> Decide -> Act
   decideStep: string;

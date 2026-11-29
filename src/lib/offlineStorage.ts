@@ -116,6 +116,18 @@ export function loadCachedTrioHarvestState(scope = 'guest'): TrioHarvestState {
       appliedDrops: parsed.appliedDrops || {},
       maturedFruits: parsed.maturedFruits || {},
       dailyReflections: parsed.dailyReflections || {},
+      spiritualModeEnabled: Boolean(parsed.spiritualModeEnabled ?? false),
+      appliedSpiritualVerses: parsed.appliedSpiritualVerses || {},
+      kidsActiveDay:
+        typeof parsed.kidsActiveDay === 'number' &&
+        parsed.kidsActiveDay >= 1 &&
+        parsed.kidsActiveDay <= 30
+          ? parsed.kidsActiveDay
+          : 1,
+      kidsCompletedDays: Array.isArray(parsed.kidsCompletedDays)
+        ? parsed.kidsCompletedDays
+        : [],
+      kidsSpiritualEnabled: Boolean(parsed.kidsSpiritualEnabled ?? false),
     };
   } catch {
     return DEFAULT_TRIO_HARVEST_STATE;
